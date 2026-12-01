@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shitmas</title>
-<meta name="description" content="Shitmas is the festive poo of Solana: a meme coin with a Santa hat, a game and a sticker pack. Scroll down the red candle and land in the game.">
+<meta name="description" content="The whole market is panicking and one festive poo is singing carols. Scroll down the red candle with Shitmas, the Solana meme coin in a Santa hat, and land in his game.">
 <meta property="og:title" content="Shitmas, the festive poo of Solana">
 <meta property="og:description" content="A snowman walked into an outhouse. What came out fell down a red candle and landed in a game.">
 <meta property="og:type" content="website">
@@ -188,6 +188,7 @@ h1, h2, p { margin: 0; }
 .row:nth-child(even) .sign::after { left: auto; right: 100%; background: radial-gradient(circle at 4px 50%, var(--snow) 0 3.5px, transparent 4.5px), linear-gradient(rgba(243, 246, 255, .3), rgba(243, 246, 255, .3)) 100% 50% / calc(100% - 6px) 2px no-repeat; }
 .sign .mkt { position: absolute; top: -13px; left: 18px; padding: 5px 11px 4px; border-radius: 999px; background: var(--ink); border: 2px solid rgba(255, 61, 85, .55); font: 700 12px/1 var(--body); letter-spacing: .1em; color: var(--crash); font-variant-numeric: tabular-nums; }
 .sign .mkt.g { border-color: rgba(47, 230, 160, .55); color: var(--pump); }
+.sign .mood { position: absolute; bottom: -13px; right: 18px; padding: 5px 11px 4px; border-radius: 999px; background: var(--ink); border: 2px solid rgba(47, 230, 160, .55); font: 700 12px/1 var(--body); letter-spacing: .1em; color: var(--pump); font-variant-numeric: tabular-nums; }
 .sign h2 { font: 400 clamp(28px, 3vw, 38px)/1 var(--display); letter-spacing: .01em; text-wrap: balance; text-shadow: 0 4px 0 var(--ink); }
 .sign h2 b { font-weight: 400; color: var(--crash); }
 .sign h2 b.g { color: var(--pump); }
@@ -200,12 +201,7 @@ h1, h2, p { margin: 0; }
 .ca { display: flex; gap: 12px; align-items: stretch; margin-top: 16px; }
 .ca code { flex: 1; min-width: 0; padding: 11px 12px; border: 2px dashed rgba(255, 208, 77, .55); border-radius: 12px; background: rgba(0, 0, 0, .35); font: 600 14px/1.4 var(--mono); color: var(--gold); overflow-wrap: anywhere; user-select: all; }
 .ca .cta { flex: none; align-self: center; }
-.stickers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
-.stickers li { position: relative; aspect-ratio: 1; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: rgba(22, 32, 90, .55); }
-.stickers li:nth-child(4n+2) { background: rgba(255, 208, 77, .16); } .stickers li:nth-child(4n+3) { background: rgba(47, 230, 160, .14); } .stickers li:nth-child(4n) { background: rgba(255, 61, 85, .16); }
-.stickers img { position: absolute; left: 50%; top: 8%; height: 68%; width: auto; max-width: none; transform: translateX(-50%) rotate(var(--r, 0deg)); }
-.stickers b { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font: 400 clamp(10px, 1.15vw, 13px)/1 var(--display); color: var(--c, #ffd04d); letter-spacing: .03em; white-space: nowrap; text-shadow: 0 2px 0 var(--ink), 0 0 6px var(--ink); }
-.buried { width: clamp(120px, 15vw, 190px); opacity: .95; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .4)); }
+.buried { width: clamp(150px, 19vw, 250px); opacity: .95; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .4)); }
 .buried svg { width: 100%; height: auto; overflow: visible; }
 
 /* the support level, made of sweets: he goes straight through it */
@@ -244,15 +240,13 @@ h1, h2, p { margin: 0; }
   .rows { padding-top: 150px; }
   .row { grid-template-columns: calc(var(--sw) + 16px) 1fr; min-height: 0; padding: 0 0 calc(var(--vh) * 4); align-items: start; }
   .row .sign, .row:nth-child(even) .sign { grid-column: 2; grid-row: auto; justify-self: stretch; margin: 0 12px 0 16px; }
-  .row .buried, .row:nth-child(even) .buried { grid-column: 2; grid-row: auto; justify-self: center; margin: calc(var(--vh) * 12) 0; width: 44%; }
+  .row .buried, .row:nth-child(even) .buried { grid-column: 2; grid-row: auto; justify-self: center; margin: calc(var(--vh) * 9) 0; width: 66%; }
   .sign { padding: 28px 16px 18px; border-radius: 18px; }
   .sign::after, .row:nth-child(even) .sign::after { left: auto; right: 100%; width: 20px; top: 36px; background: radial-gradient(circle at 4px 50%, var(--snow) 0 3.5px, transparent 4.5px), linear-gradient(rgba(243, 246, 255, .3), rgba(243, 246, 255, .3)) 100% 50% / calc(100% - 6px) 2px no-repeat; }
   .sign h2 { font-size: 27px; }
   .ca { flex-direction: column; }
   .ca code { font-size: 13px; }
   .ca .cta { align-self: flex-start; }
-  .stickers { grid-template-columns: repeat(2, 1fr); }
-  .stickers b { font-size: 12px; }
   .support { height: 250px; }
   .graffiti { font-size: 12px; padding: 0 16px; }
 }
@@ -289,9 +283,9 @@ h1, h2, p { margin: 0; }
 
   <div class="title">
     <h1>Shit<b>mas</b></h1>
-    <p class="tag">The festive poo of Solana.</p>
-    <p class="sub">A snowman walked into an outhouse. What came out fell down a red candle and landed in a game.</p>
-    <a class="flush" href="#what">Scroll down to flush <span aria-hidden="true">&#8595;</span></a>
+    <p class="tag">Everybody is panicking. He is singing carols.</p>
+    <p class="sub">A snowman sat down at the very top of the market. What came out has been falling ever since, and he is having the time of his life.</p>
+    <a class="flush" href="#s1">Scroll down to flush <span aria-hidden="true">&#8595;</span></a>
   </div>
 
   <div class="privy" aria-hidden="true">
@@ -375,33 +369,130 @@ h1, h2, p { margin: 0; }
 
     <div class="rows" id="rows">
       <div class="row">
-        <article class="sign" id="what">
+        <article class="sign" id="s1">
           <span class="mkt">MARKET &minus;12%</span>
-          <h2>A jolly turd in a <b>Santa hat</b></h2>
-          <p>Shitmas is a Solana meme coin from pump.fun. It has no roadmap, no utility and no promises. It has a hat, a beard, a game, a sticker pack and people who take Christmas far too unseriously.</p>
-          <ul class="facts"><li>SOLANA</li><li>1,000,000,000 SUPPLY</li><li>LAUNCHED ON PUMP.FUN</li></ul>
+          <h2>It began with <b>one red candle</b></h2>
+          <p>A week before Christmas somebody sold. Then somebody else did. By lunchtime every chart on earth was the colour of Santa's coat, and nobody was laughing.</p>
+          <span class="mood">HIS MOOD +12%</span>
         </article>
       <div class="buried" aria-hidden="true">
         <svg viewBox="0 0 190 150"><g stroke="#150f17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-          <rect x="40" y="62" width="96" height="74" rx="6" fill="#2f6fe0" transform="rotate(-9 88 99)"/>
-          <rect x="34" y="46" width="108" height="24" rx="6" fill="#5aa9ff" transform="rotate(-9 88 58)"/>
-          <path d="M82 44 L96 138" stroke="#ffcf4a" stroke-width="12"/>
-          <path d="M84 44 C58 16 44 40 82 46 C120 18 134 36 86 46" fill="#ffcf4a"/>
-          <path d="M150 112 q14 -10 26 4 M12 128 q10 -12 22 -2" fill="none" stroke="#3a2015"/>
+          <path d="M27 58 V118 M57 40 V102 M87 28 V82 M127 20 V146" stroke-width="5"/>
+          <rect x="18" y="72" width="18" height="34" rx="3" fill="#2fe6a0"/>
+          <rect x="48" y="52" width="18" height="38" rx="3" fill="#2fe6a0"/>
+          <rect x="78" y="38" width="18" height="30" rx="3" fill="#2fe6a0"/>
+          <rect x="111" y="36" width="32" height="98" rx="4" fill="#ff3d55"/>
+          <path d="M166 54 V112 M153 100 L166 116 L179 100" fill="none" stroke-width="13"/>
+          <path d="M166 54 V112 M153 100 L166 116 L179 100" fill="none" stroke="#ff3d55" stroke-width="6"/>
+        </g></svg>
+      </div>
+      </div>
+
+      <div class="row">
+        <article class="sign" id="s2">
+          <span class="mkt">MARKET &minus;35%</span>
+          <h2>Then everybody <b>lost their minds</b></h2>
+          <p>Traders yelled at their screens. Experts explained that they had seen it coming. One man refreshed his portfolio forty times, and it got worse forty times. The fear index ran out of numbers.</p>
+          <span class="mood">HIS MOOD +35%</span>
+        </article>
+      <div class="buried" aria-hidden="true">
+        <svg viewBox="0 0 190 150"><g stroke="#150f17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M70 100 V124 M46 126 H96" stroke-width="7"/>
+          <rect x="14" y="20" width="114" height="82" rx="9" fill="#16205a"/>
+          <path d="M28 40 L52 54 L68 46 L92 78 L114 88" fill="none" stroke="#ff3d55" stroke-width="6"/>
+          <circle cx="150" cy="104" r="28" fill="#ffcf4a"/>
+          <circle cx="140" cy="96" r="7" fill="#f4f8ff" stroke-width="3.5"/><circle cx="161" cy="96" r="7" fill="#f4f8ff" stroke-width="3.5"/>
+          <ellipse cx="150" cy="117" rx="8" ry="10" fill="#150f17" stroke="none"/>
+          <path d="M136 84 l8 -4 M166 84 l-8 -4" fill="none" stroke-width="4"/>
+          <path d="M176 62 q7 11 0 16 q-7 -5 0 -16 Z M124 64 q6 9 0 13 q-6 -4 0 -13 Z" fill="#69b8ff" stroke-width="3.5"/>
+        </g>
+        <circle cx="140" cy="97" r="2.6" fill="#150f17"/><circle cx="161" cy="97" r="2.6" fill="#150f17"/></svg>
+      </div>
+      </div>
+
+      <div class="row">
+        <article class="sign" id="s3">
+          <span class="mkt">MARKET &minus;52%</span>
+          <h2>Everybody, except <b class="g">one little guy</b></h2>
+          <p>Shitmas dropped straight through the middle of it, humming a carol. He has never read a chart. He thinks red candles are Christmas candles, and he has never seen so many in his life.</p>
+          <span class="mood">HIS MOOD +52%</span>
+        </article>
+      <div class="buried" aria-hidden="true">
+        <svg viewBox="0 0 190 150">
+        <circle cx="95" cy="32" r="36" fill="rgba(255, 208, 77, .3)"/>
+        <g stroke="#150f17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M95 50 V60" stroke-width="4"/>
+          <path d="M72 62 H118 V132 H72 Z" fill="#ff3d55"/>
+          <path d="M72 62 H118 V72 q-6 10 -12 0 q-5 14 -12 2 q-5 9 -10 0 q-6 8 -12 -2 Z" fill="#ff8a98"/>
+          <path d="M95 10 C111 28 107 46 95 50 C83 46 79 28 95 10 Z" fill="#ffcf4a"/>
+          <path d="M70 132 C46 122 34 132 26 140 C44 148 60 146 72 138 Z M120 132 C144 122 156 132 164 140 C146 148 130 146 118 138 Z" fill="#1f9d63"/>
+          <circle cx="86" cy="136" r="8" fill="#e0242c"/><circle cx="104" cy="136" r="8" fill="#e0242c"/><circle cx="95" cy="124" r="8" fill="#e0242c"/>
+        </g>
+        <path d="M95 26 C101 34 100 43 95 46 C90 43 89 34 95 26 Z" fill="#ff7a3d"/></svg>
+      </div>
+      </div>
+
+      <div class="row">
+        <article class="sign" id="s4">
+          <span class="mkt">MARKET &minus;69%</span>
+          <h2>The lower it went, <b class="g">the bigger he got</b></h2>
+          <p>Everything else was shrinking: portfolios, egos, the queue for the exit. Shitmas kept getting rounder, jollier and harder to ignore. Look at him. He is bigger than when you started scrolling.</p>
+          <span class="mood">HIS MOOD +69%</span>
+        </article>
+      <div class="buried" aria-hidden="true">
+        <svg viewBox="0 0 190 150">
+          <path d="M10 142 H180" stroke="#150f17" stroke-width="5" stroke-linecap="round"/>
+          <image href="shitmas.png" x="14" y="88" width="21" height="52"/>
+          <image href="shitmas.png" x="52" y="60" width="32" height="80"/>
+          <image href="shitmas.png" x="102" y="14" width="51" height="126"/>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M170 96 V34 M158 48 L170 30 L182 48" stroke="#150f17" stroke-width="13"/>
+            <path d="M170 96 V34 M158 48 L170 30 L182 48" stroke="#2fe6a0" stroke-width="6"/>
+          </g>
+        </svg>
+      </div>
+      </div>
+
+      <div class="row">
+        <article class="sign" id="s5">
+          <span class="mkt">MARKET &minus;81%</span>
+          <h2>He has <b class="g">Christmas to get ready for</b></h2>
+          <p>There are lights to hang on every wick, presents to wrap and cocoa to drink. He is checking his list twice. The end of the world will have to wait until after the holidays.</p>
+          <span class="mood">HIS MOOD +81%</span>
+        </article>
+      <div class="buried" aria-hidden="true">
+        <svg viewBox="0 0 190 150"><g stroke="#150f17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <g transform="translate(-20 14) scale(.86)">
+            <rect x="40" y="62" width="96" height="74" rx="6" fill="#2f6fe0" transform="rotate(-9 88 99)"/>
+            <rect x="34" y="46" width="108" height="24" rx="6" fill="#5aa9ff" transform="rotate(-9 88 58)"/>
+            <path d="M82 44 L96 138" stroke="#ffcf4a" stroke-width="12"/>
+            <path d="M84 44 C58 16 44 40 82 46 C120 18 134 36 86 46" fill="#ffcf4a"/>
+          </g>
+          <path d="M164 92 q20 2 18 18 q-2 14 -18 12" fill="none" stroke-width="13"/>
+          <path d="M164 92 q20 2 18 18 q-2 14 -18 12" fill="none" stroke="#f4f8ff" stroke-width="5"/>
+          <path d="M118 80 H166 V124 a10 10 0 0 1 -10 10 H128 a10 10 0 0 1 -10 -10 Z" fill="#f4f8ff"/>
+          <path d="M118 98 H166 V112 H118 Z" fill="#e0242c"/>
+          <ellipse cx="142" cy="80" rx="24" ry="6" fill="#6b3f22"/>
+          <path d="M132 64 q-8 -10 0 -20 q8 -10 0 -20 M152 66 q-8 -10 0 -20 q8 -10 0 -18" fill="none" stroke="rgba(243, 246, 255, .55)" stroke-width="4"/>
         </g></svg>
       </div>
       </div>
 
       <div class="row">
         <article class="sign" id="ca">
-          <span class="mkt">MARKET &minus;35%</span>
-          <h2>The one and only <b>contract address</b></h2>
+          <span class="mkt">MARKET &minus;94%</span>
+          <h2>You can <b class="g">fall with him</b></h2>
+          <p>Shitmas is a meme coin on Solana, launched on pump.fun. No roadmap, no utility, no promises. Just one very happy turd and the people who like him.</p>
           <div class="ca">
             <code id="caText">Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump</code>
             <button class="cta sm" id="copy" type="button">Copy</button>
           </div>
           <p class="small" id="copyHint" role="status">Check every character before you buy. Anything else is somebody else's turd.</p>
-          <p class="small"><a data-link="explorer" href="https://solscan.io/token/Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump" target="_blank" rel="noopener">See it on Solscan</a></p>
+          <div class="acts">
+            <a class="cta" data-link="buy" href="https://pump.fun/coin/Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump" target="_blank" rel="noopener">Buy Shitmas</a>
+            <a class="ghost" data-link="explorer" href="https://solscan.io/token/Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump" target="_blank" rel="noopener">Solscan</a>
+          </div>
+          <span class="mood">HIS MOOD +94%</span>
         </article>
       <div class="buried" aria-hidden="true">
         <svg viewBox="0 0 190 150"><g stroke="#150f17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
@@ -418,42 +509,10 @@ h1, h2, p { margin: 0; }
       </div>
 
       <div class="row">
-        <article class="sign" id="stickers">
-          <span class="mkt">MARKET &minus;69%</span>
-          <h2>Say it with <b>a turd</b></h2>
-          <p>Eight animated Telegram stickers for every mood the market can put you in.</p>
-        <ul class="stickers" id="stickerList">
-          <li style="--r:-4deg"><img src="shitmas.png" alt="" loading="lazy"><b data-t="GM">GM</b></li>
-          <li style="--r:6deg"><img src="shitmas.png" alt="" loading="lazy"><b data-t="WEN MOON?">WEN MOON?</b></li>
-          <li style="--r:24deg"><img src="shitmas.png" alt="" loading="lazy"><b data-t="TO THE MOON">TO THE MOON</b></li>
-          <li style="--r:-12deg"><img src="shitmas.png" alt="" loading="lazy"><b data-t="HODL">HODL</b></li>
-          <li style="--r:3deg;--c:#37e0a0"><img src="shitmas.png" alt="" loading="lazy"><b data-t="BUY THE DIP">BUY THE DIP</b></li>
-          <li style="--r:-8deg;--c:#37e0a0"><img src="shitmas.png" alt="" loading="lazy"><b data-t="WAGMI">WAGMI</b></li>
-          <li style="--r:90deg;--c:#ff5a6a"><img src="shitmas.png" alt="" loading="lazy"><b data-t="REKT">REKT</b></li>
-          <li style="--r:180deg;--c:#ff5a6a"><img src="shitmas.png" alt="" loading="lazy"><b data-t="RUGGED">RUGGED</b></li>
-        </ul>
-          <div class="acts" id="stickerActs" hidden><a class="ghost" data-link="stickers" href="#" target="_blank" rel="noopener">Add the sticker pack</a></div>
-        </article>
-      <div class="buried" aria-hidden="true">
-        <svg viewBox="0 0 190 150"><g stroke="#150f17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M48 132 V56 a22 22 0 0 1 44 0" fill="none" stroke-width="27"/>
-          <path d="M48 132 V56 a22 22 0 0 1 44 0" fill="none" stroke="#f4f8ff" stroke-width="17"/>
-          <path d="M48 132 V56 a22 22 0 0 1 44 0" fill="none" stroke="#e0242c" stroke-width="17" stroke-dasharray="12 16"/>
-          <path d="M112 112 l42 -22 M118 86 l30 30" stroke="#e9dcc6" stroke-width="12"/>
-          <circle cx="110" cy="114" r="8" fill="#e9dcc6"/><circle cx="156" cy="88" r="8" fill="#e9dcc6"/>
-        </g></svg>
-      </div>
-      </div>
-
-      <div class="row">
         <article class="sign" id="buy">
           <span class="mkt g">SUPPORT LEVEL</span>
-          <h2>Buy the dip. It is <b class="g">a deep one.</b></h2>
-          <p>Support is made of chocolate and he is about to go straight through it. The chart carries on below, and that part you can play.</p>
-          <div class="acts">
-            <a class="cta" data-link="buy" href="https://pump.fun/coin/Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump" target="_blank" rel="noopener">Buy Shitmas</a>
-            <button class="ghost" id="copy2" type="button">Copy CA</button>
-          </div>
+          <h2>And then he <b>hit support</b></h2>
+          <p>It is made of chocolate, so it is not going to hold. Keep scrolling. Below it the story stops and you take over.</p>
         </article>
       <div class="buried" aria-hidden="true">
         <svg viewBox="0 0 190 150"><g stroke="#150f17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
@@ -548,7 +607,7 @@ h1, h2, p { margin: 0; }
     ca: 'Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump',
     buy: 'https://pump.fun/coin/Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump',
     explorer: 'https://solscan.io/token/Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump',
-    game: 'game/index.html', embed: 'game/index.html#embed', stickers: '', telegram: '', x: ''
+    game: 'game/index.html', embed: 'game/index.html#embed', telegram: '', x: ''
   }, window.SHITMAS || {});
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -564,7 +623,6 @@ h1, h2, p { margin: 0; }
     const url = CFG[a.dataset.link];
     if (url) { a.href = url; if (a.id !== 'playLink') a.hidden = false; } else if (a.getAttribute('href') === '#') a.hidden = true;
   });
-  $('stickerActs').hidden = !CFG.stickers;
 
   /* ---------- copy the contract address ---------- */
   function copyCA(btn) {
@@ -578,7 +636,6 @@ h1, h2, p { margin: 0; }
     try { navigator.clipboard.writeText(CFG.ca).then(() => done(true), () => done(false)); } catch (e) { done(false); }
   }
   $('copy').addEventListener('click', e => copyCA(e.currentTarget));
-  $('copy2').addEventListener('click', e => copyCA(e.currentTarget));
 
   /* ---------- lights: a string over the garden, one down each wall of the candle ---------- */
   function bulb(x, y, i) {
@@ -603,7 +660,7 @@ h1, h2, p { margin: 0; }
     let i = 0;
     for (let y = 150; y < stop; y += 104) { s.appendChild(bulb(i % 2 ? w - 16 : 16, y, i)); i++; }
     // scribbles on the back wall, between the cards
-    const words = ['WEN BOTTOM?', 'still falling', 'is this the bottom?', 'nope'];
+    const words = ['SELL SELL SELL', 'WEN BOTTOM?', 'fa la la la la', 'is this the bottom?', 'ho ho ho', 'nope'];
     [...document.querySelectorAll('#rows .row')].forEach((r, k) => {
       if (!words[k]) return;
       const gEl = document.createElement('span'); gEl.className = 'graffiti'; gEl.textContent = words[k];
@@ -729,8 +786,8 @@ h1, h2, p { margin: 0; }
     const ar = arena.getBoundingClientRect(), fr = faller.getBoundingClientRect();
     const t = clamp(1 - (ar.bottom - vh) / Math.max(1, ar.height), 0, 1), e = smooth(clamp((t - 0.12) / 0.88, 0, 1));
     const H = GAME.ready && GAME.hero ? GAME.hero : { x: ar.width * (ar.width < 760 ? 0.24 : 0.22), y: ar.height * 0.62 + ar.width * 0.22 * 0.07, h: M.hc * 0.6 };
-    const dx = (ar.left + H.x - (fr.left + fr.width / 2)) * e, dy = (Math.min(ar.top + H.y, vh - 12) - (fr.top + M.off + M.hc)) * e, sc = 1 + (H.h / M.hc - 1) * e;
-    drift.style.transform = e > 0 ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sc.toFixed(3)})` : 'none';
+    const dx = (ar.left + H.x - (fr.left + fr.width / 2)) * e, dy = (Math.min(ar.top + H.y, vh - 12) - (fr.top + M.off + M.hc)) * e, grow = 1 + 0.28 * smooth(clamp((p - 0.1) / 0.4, 0, 1)), sc = grow + (H.h / M.hc - grow) * e;
+    drift.style.transform = e > 0 || grow > 1.002 ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sc.toFixed(3)})` : 'none';
     faller.style.setProperty('--v', (p > 0 && t < 0.9 && !calm ? clamp(speed / 1400, 0, 0.9) : 0).toFixed(2));
     // hand over to the game's own runner once he stands on the spot; take him back if the page scrolls up again
     if (GAME.ready) {
