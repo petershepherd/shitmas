@@ -1,0 +1,22 @@
+name = "shitmas"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "red-candle-run-scores"
+database_id = "2352792f-e194-49ba-81ce-c0a96dfed9aa"
+
+# Optional settings. Remove the leading "# " to use them.
+# [vars]
+# ALLOW_ORIGIN = "https://your-domain.example"      # only accept score posts from pages on this origin
+# TOKEN_MINT = "Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump"   # token whose chart drives the daily course (this is the default)
+# CHART_API_BASE = "https://api.geckoterminal.com/api/v2"       # price and candle source (this is the default)
+# HOLDER_TIERS = "10000,100000,1000000,10000000,20000000,30000000"   # tokens needed for holder tiers 1-6 (this is the default)
+#
+# The wallet / holder feature needs a Solana RPC. Do NOT put the key in this file. Store it as a secret:
+#   npx wrangler pages secret put HELIUS_API_KEY
+# Without it the game hides the wallet button and everything else works as before.
+#
+# Real chart for the daily course: if <site>/api/chart shows "upstream": "... http 429", add a free CoinGecko Demo key:
+#   npx wrangler pages secret put COINGECKO_API_KEY

@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shitmas</title>
+<meta name="description" content="Shitmas is the festive poo of Solana: a meme coin with a Santa hat, a game and a sticker pack. Scroll down the red candle and land in the game.">
+<meta property="og:title" content="Shitmas, the festive poo of Solana">
+<meta property="og:description" content="A snowman walked into an outhouse. What came out fell down a red candle and landed in a game.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" type="image/png" href="shitmas.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: the same night-market world as Red Candle Run. A snowy garden on the all-time high, then one long
+     red candle straight down; glass cards hang off the candle, the faller is sticky inside it, breaks through
+     a support level made of sweets and lands on the runner's spot in the game at the bottom. */
+  --night: #070b22;        /* the game's palette, value for value */
+  --sky-top: #060a1c;
+  --dusk: #16205a;
+  --crash: #ff3d55;
+  --pump: #2fe6a0;
+  --gold: #ffd04d;
+  --snow: #f3f6ff;
+  --ink: #0b0a12;
+  --glass: rgba(9, 13, 40, .84);
+  --line: rgba(243, 246, 255, .16);
+  --display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  --body: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sw: 250px;             /* candle (shaft) width */
+  --sx: 50%;               /* candle centre */
+  --hc: 216px;             /* mascot height */
+  --vh: 1vh;               /* set once from script, so the layout does not jump when a phone hides its address bar */
+  --stick: calc(var(--vh) * 38);   /* where he hangs in the window while falling */
+  color-scheme: dark;
+}
+@media (max-width: 760px) {
+  :root { --sw: clamp(104px, 31vw, 150px); --sx: calc(var(--sw) / 2 + 8px); --hc: 132px; --stick: calc(var(--vh) * 34); }
+}
+* { box-sizing: border-box; }
+html { background: var(--sky-top); scroll-behavior: smooth; }
+body { margin: 0; background: var(--sky-top); color: var(--snow); font: 500 17px/1.5 var(--body); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+img, svg { max-width: 100%; display: block; }
+[hidden] { display: none !important; }
+a { color: inherit; }
+h1, h2, p { margin: 0; }
+
+/* ---------- buttons, as in the game ---------- */
+.cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 11px 26px 9px; border: 0; border-radius: 16px; cursor: pointer; text-decoration: none;
+  font: 400 22px/1 var(--display); letter-spacing: .04em; color: var(--ink); background: var(--gold); box-shadow: 0 6px 0 #9a6200, 0 14px 30px rgba(0, 0, 0, .45); transition: transform .08s, box-shadow .08s; }
+.cta:hover { transform: translateY(-1px); }
+.cta:active { transform: translateY(5px); box-shadow: 0 1px 0 #9a6200, 0 6px 14px rgba(0, 0, 0, .45); }
+.cta.sm { min-height: 44px; padding: 9px 18px 7px; font-size: 18px; border-radius: 14px; box-shadow: 0 5px 0 #9a6200, 0 10px 22px rgba(0, 0, 0, .4); }
+.ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 9px 18px; border: 2px solid rgba(243, 246, 255, .28); border-radius: 14px; cursor: pointer; text-decoration: none;
+  font: 700 14px/1 var(--body); color: var(--snow); background: rgba(7, 11, 34, .6); }
+.ghost:hover { border-color: rgba(243, 246, 255, .6); }
+.cta:focus-visible, .ghost:focus-visible, a:focus-visible { outline: 3px solid #7fd6ff; outline-offset: 3px; }
+
+/* ---------- fixed corner: bells + buy ---------- */
+.corner { position: fixed; top: 12px; right: 12px; z-index: 50; display: flex; gap: 10px; align-items: center; transition: opacity .25s, transform .25s; }
+.corner.away { opacity: 0; transform: translateY(-16px); pointer-events: none; }
+.ghost svg { width: 18px; height: 18px; }
+#bells[aria-pressed="true"] { border-color: var(--pump); color: var(--pump); }
+#bells[aria-pressed="true"] svg { animation: ring 2.4s ease-in-out infinite; transform-origin: 50% 10%; }
+@keyframes ring { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(12deg); } 80% { transform: rotate(-10deg); } 90% { transform: rotate(6deg); } }
+
+/* ---------- garden (hero): the game's sky ---------- */
+.garden { position: relative; height: clamp(450px, calc(var(--vh) * 70), 680px); overflow: hidden; background: linear-gradient(#060a1c 0%, #111a44 45%, #221a48 80%, #2a1736 100%); }
+.stars { position: absolute; inset: 0 0 30% 0; opacity: .8;
+  background-image: radial-gradient(1.6px 1.6px at 12% 22%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 27% 61%, #cfe0ff 50%, transparent 52%), radial-gradient(1.8px 1.8px at 41% 18%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 58% 44%, #cfe0ff 50%, transparent 52%), radial-gradient(1.6px 1.6px at 73% 12%, #fff 50%, transparent 52%), radial-gradient(1.3px 1.3px at 88% 52%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 6% 70%, #cfe0ff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 94% 26%, #cfe0ff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 49% 76%, #fff 50%, transparent 52%);
+  background-size: 520px 300px; }
+.moon { position: absolute; top: 12%; right: 10%; width: clamp(64px, 7vw, 92px); aspect-ratio: 1; border-radius: 50%; background: #f4ead2; box-shadow: 0 0 90px 50px rgba(255, 238, 200, .1); }
+.moon::before, .moon::after { content: ""; position: absolute; border-radius: 50%; background: rgba(214, 190, 150, .5); }
+.moon::before { left: 20%; top: 26%; width: 21%; height: 21%; box-shadow: 150% 110% 0 -2px rgba(214, 190, 150, .5); }
+.moon::after { left: 52%; top: 12%; width: 10%; height: 10%; }
+/* the faded chart that drifts behind everything in the game; here it stands still */
+.ghosts { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.gc { position: absolute; width: 44px; margin-left: -22px; border-radius: 8px; background: rgba(255, 61, 85, .105); }
+.gc::before { content: ""; position: absolute; left: 50%; top: -30px; bottom: -30px; width: 4px; margin-left: -2px; background: inherit; }
+.gc.up { background: rgba(47, 230, 160, .085); }
+.hill { position: absolute; border-radius: 50%; }
+.hill.back { left: -20%; right: 30%; bottom: -150px; height: 300px; background: #2a3470; }
+.hill.back2 { left: 35%; right: -25%; bottom: -170px; height: 330px; background: #37438a; }
+.hill.front { left: -10%; right: -10%; bottom: -205px; height: 290px; background: #e6ecfd; box-shadow: inset 0 12px 0 var(--snow), inset 0 60px 60px -30px #fff; }
+.tree { position: absolute; bottom: 44px; }
+.tree svg { width: 100%; height: auto; overflow: visible; }
+.tree.t2 { right: 3%; width: clamp(90px, 12vw, 160px); }
+.tree.t3 { right: 19%; width: clamp(56px, 7vw, 92px); bottom: 70px; opacity: .92; }
+.fence { position: absolute; left: 0; right: 0; bottom: 50px; height: 46px; opacity: .95;
+  background: linear-gradient(#7a4e2e, #7a4e2e) 0 14px / 100% 6px no-repeat, linear-gradient(#7a4e2e, #7a4e2e) 0 30px / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 16px, #94643a 16px 30px, #5f3b20 30px 33px, transparent 33px 46px);
+  -webkit-mask: linear-gradient(90deg, #000 0 16%, transparent 22% 70%, #000 78%); mask: linear-gradient(90deg, #000 0 16%, transparent 22% 70%, #000 78%); }
+@media (max-width: 760px) { .fence { -webkit-mask: linear-gradient(90deg, transparent 0 52%, #000 60%); mask: linear-gradient(90deg, transparent 0 52%, #000 60%); } .tree.t3 { right: 34%; } }
+.snowfall { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* fairy lights, the game's own: a dark wire, small bulbs, a slow glow that never blinks */
+.garland { position: absolute; z-index: 6; left: 0; right: 0; top: 0; height: 96px; pointer-events: none; }
+.garland svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bulb { position: absolute; width: 9px; height: 12px; margin: 0 0 0 -4.5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 14px 5px color-mix(in srgb, var(--c) 34%, transparent);
+  animation: glow var(--d, 5s) ease-in-out var(--o, 0s) infinite alternate; }
+@keyframes glow { from { opacity: .58; } to { opacity: 1; } }
+
+.title { position: absolute; z-index: 5; left: max(20px, calc(50% - 560px)); top: clamp(84px, calc(var(--vh) * 17), 150px); width: min(46vw, 470px); }
+.title h1 { font: 400 clamp(64px, 8vw, 118px)/.88 var(--display); letter-spacing: .01em; color: var(--snow); text-shadow: 0 6px 0 var(--ink), 0 0 30px rgba(255, 61, 85, .3); }
+.title h1 b { font-weight: 400; color: var(--crash); }
+.title .tag { margin-top: 18px; font: 400 clamp(20px, 2.1vw, 27px)/1.15 var(--display); letter-spacing: .02em; color: var(--gold); text-shadow: 0 3px 0 var(--ink); text-wrap: balance; }
+.title .sub { margin-top: 8px; max-width: 34ch; color: rgba(243, 246, 255, .86); }
+.title .flush { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font: 700 15px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--snow); text-decoration: none; padding: 8px 0; }
+.title .flush span { display: inline-block; animation: nudge 1.8s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+@media (max-width: 760px) {
+  .title { left: 16px; right: 16px; top: 70px; width: auto; }
+  .title h1 { font-size: clamp(58px, 18vw, 88px); }
+  .title .sub { max-width: 30ch; font-size: 16px; }
+  .moon { top: 9%; right: 7%; }
+}
+
+/* outhouse + snowman */
+.privy { position: absolute; z-index: 3; bottom: 6px; left: var(--sx); width: calc(var(--sw) * .98); min-width: 150px; transform: translateX(-50%); transform-origin: 50% 100%; }
+.privy svg { width: 100%; height: auto; overflow: visible; }
+#door { transform-box: fill-box; transform-origin: 0% 50%; }
+.snowman { position: absolute; z-index: 4; bottom: 4px; left: var(--sx); width: calc(var(--sw) * .46); min-width: 70px; transform: translateX(380%); transform-origin: 50% 100%; }
+.snowman svg { width: 100%; height: auto; overflow: visible; }
+.notes { position: absolute; z-index: 4; left: var(--sx); bottom: calc(26px + var(--sw) * .55); width: 0; height: 0; opacity: 0; }
+.notes i { position: absolute; left: -6px; top: 0; font: 400 22px/1 var(--display); font-style: normal; color: var(--gold); text-shadow: 0 2px 0 var(--ink); opacity: 0; }
+.garden.go .snowman { animation: walk 2.6s cubic-bezier(.4, 0, .5, 1) .5s forwards; }
+.garden.go .snowman svg { animation: bob .42s ease-in-out .5s 6 alternate; transform-origin: 50% 100%; }
+.garden.go #door { animation: door 1.5s ease-in-out 2.5s both; }
+.garden.go .privy { animation: wobble 1.3s ease-in-out 4.1s 1; }
+.garden.go .notes { opacity: 1; }
+.garden.go .notes i { animation: note 6s ease-out 5.2s infinite; }
+.garden.go .notes i + i { animation-delay: 8.2s; left: 10px; }
+.garden.done .snowman { animation: none; opacity: 0; transform: translateX(0) scale(.78); }
+.garden.done .snowman svg, .garden.done #door, .garden.done .privy { animation: none; }
+@keyframes walk { 0% { transform: translateX(380%); opacity: 1; } 78% { transform: translateX(-34%) scale(1); opacity: 1; } 100% { transform: translateX(-50%) scale(.78); opacity: 0; } }
+@keyframes bob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-5px) rotate(3deg); } }
+@keyframes door { 0%, 100% { transform: scaleX(1) skewY(0); } 25%, 70% { transform: scaleX(.22) skewY(-7deg); } }
+@keyframes wobble { 0%, 100% { transform: translateX(-50%) rotate(0); } 20% { transform: translateX(-50%) rotate(-2.2deg); } 45% { transform: translateX(-50%) rotate(2deg); } 70% { transform: translateX(-50%) rotate(-1.2deg); } }
+@keyframes note { 0% { transform: translate(0, 0) rotate(-8deg); opacity: 0; } 8% { opacity: .95; } 40% { transform: translate(34px, -58px) rotate(10deg); opacity: 0; } 100% { opacity: 0; } }
+
+/* ---------- the way down ---------- */
+.fall { position: relative; display: flow-root; isolation: isolate; }
+/* under the snow runs the price line, drawn as in the game; below it the chart's dark body, fading into the game's sky */
+.earth { position: relative; overflow-x: clip; padding-bottom: calc(var(--vh) * 46);
+  background: linear-gradient(rgba(255, 61, 85, .2) 0, rgba(140, 30, 80, .09) 180px, rgba(22, 32, 90, 0) 520px) no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 179px, rgba(243, 246, 255, .045) 179px 180px),
+    linear-gradient(#0a0d26 0, #0a0d26 70%, var(--sky-top) 100%); }
+.priceline { position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 5px; background: #e8495e; box-shadow: 0 0 0 2.5px rgba(255, 61, 85, .15), 0 0 22px 6px rgba(255, 61, 85, .22), inset 0 2px 0 rgba(255, 205, 212, .55); }
+.ath { position: absolute; z-index: 1; right: 14px; top: 16px; font: 700 12px/1 var(--body); letter-spacing: .12em; color: rgba(243, 246, 255, .5); }
+.shaft { position: absolute; z-index: 0; top: 0; bottom: 0; left: calc(var(--sx) - var(--sw) / 2); width: var(--sw); border: solid #e8495e; border-width: 0 3px;
+  background: linear-gradient(90deg, rgba(255, 61, 85, .16), rgba(255, 61, 85, .05) 22%, rgba(255, 61, 85, .05) 78%, rgba(255, 61, 85, .16)), linear-gradient(#1a0b1c, #12081a 40%, #0d0716);
+  box-shadow: 0 0 26px rgba(255, 61, 85, .22), inset 0 0 46px rgba(255, 61, 85, .1);
+  -webkit-mask: linear-gradient(#000 calc(100% - var(--vh) * 46), transparent calc(100% - var(--vh) * 6)); mask: linear-gradient(#000 calc(100% - var(--vh) * 46), transparent calc(100% - var(--vh) * 6)); }
+.shaft::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 440px; background: repeating-linear-gradient(90deg, #5c3a22 0 36px, #432917 36px 39px);
+  -webkit-mask: linear-gradient(#000 45%, transparent); mask: linear-gradient(#000 45%, transparent); }
+.shaft .bulb { width: 8px; height: 11px; }
+.graffiti { position: absolute; left: 0; right: 0; text-align: center; font: 400 clamp(13px, 1.5vw, 19px)/1.15 var(--display); color: rgba(243, 246, 255, .3); letter-spacing: .06em; transform: rotate(-4deg); padding: 0 22px; }
+.graffiti:nth-of-type(even) { transform: rotate(3deg); }
+.seat { position: absolute; z-index: 3; top: -2px; left: calc(var(--sx) - var(--sw) / 2); width: var(--sw); pointer-events: none; }
+.seat svg { width: 100%; height: auto; }
+
+/* the faller: sticky for the whole way down, so he hangs in the window while the world scrolls past */
+.faller { position: sticky; z-index: 5; top: calc(var(--stick) - var(--sw) * .245); height: 0; margin: 0 0 0 calc(var(--sx) - var(--sw) / 2); width: var(--sw); pointer-events: none; }
+.drift { position: absolute; left: 50%; top: calc(var(--sw) * .245); height: var(--hc); aspect-ratio: 263 / 654; margin-left: calc(var(--hc) * -.201); transform-origin: 50% 100%; will-change: transform; }
+.spin { position: absolute; inset: 0; transform-origin: 50% 52%; will-change: transform; }
+.faller img { height: 100%; width: auto; max-width: none; }
+.whoosh { position: absolute; left: 50%; top: -74px; width: 70px; height: 66px; margin-left: -35px; opacity: var(--v, 0); transition: opacity .25s; }
+.whoosh i { position: absolute; bottom: 0; width: 4px; border-radius: 4px; background: linear-gradient(transparent, rgba(243, 246, 255, .7)); }
+.whoosh i:nth-child(1) { left: 6px; height: 42px; } .whoosh i:nth-child(2) { left: 33px; height: 66px; } .whoosh i:nth-child(3) { left: 60px; height: 48px; }
+.faller.gone { visibility: hidden; }
+
+/* rows: a glass card on one side of the candle, something buried on the other */
+.rows { position: relative; z-index: 4; padding-top: 190px; }
+.row { display: grid; grid-template-columns: 1fr var(--sw) 1fr; align-items: center; min-height: calc(var(--vh) * 66); padding: calc(var(--vh) * 7) 0; max-width: 1180px; margin: 0 auto; }
+.row .sign { grid-column: 1; justify-self: end; margin: 0 40px 0 20px; }
+.row .buried { grid-column: 3; justify-self: start; margin: 0 20px 0 60px; }
+.row:nth-child(even) .sign { grid-column: 3; grid-row: 1; justify-self: start; margin: 0 20px 0 40px; }
+.row:nth-child(even) .buried { grid-column: 1; grid-row: 1; justify-self: end; margin: 0 60px 0 20px; }
+.sign { position: relative; max-width: 440px; padding: 30px 24px 24px; background: var(--glass); border: 2px solid var(--line); border-radius: 20px; box-shadow: 0 18px 44px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+/* a callout line from the card to the candle, with a dot on the wall */
+.sign::after { content: ""; position: absolute; top: 40px; left: 100%; width: 44px; height: 8px;
+  background: radial-gradient(circle at calc(100% - 4px) 50%, var(--snow) 0 3.5px, transparent 4.5px), linear-gradient(rgba(243, 246, 255, .3), rgba(243, 246, 255, .3)) 0 50% / calc(100% - 6px) 2px no-repeat; }
+.row:nth-child(even) .sign::after { left: auto; right: 100%; background: radial-gradient(circle at 4px 50%, var(--snow) 0 3.5px, transparent 4.5px), linear-gradient(rgba(243, 246, 255, .3), rgba(243, 246, 255, .3)) 100% 50% / calc(100% - 6px) 2px no-repeat; }
+.sign .mkt { position: absolute; top: -13px; left: 18px; padding: 5px 11px 4px; border-radius: 999px; background: var(--ink); border: 2px solid rgba(255, 61, 85, .55); font: 700 12px/1 var(--body); letter-spacing: .1em; color: var(--crash); font-variant-numeric: tabular-nums; }
+.sign .mkt.g { border-color: rgba(47, 230, 160, .55); color: var(--pump); }
+.sign h2 { font: 400 clamp(28px, 3vw, 38px)/1 var(--display); letter-spacing: .01em; text-wrap: balance; text-shadow: 0 4px 0 var(--ink); }
+.sign h2 b { font-weight: 400; color: var(--crash); }
+.sign h2 b.g { color: var(--pump); }
+.sign p { margin-top: 12px; max-width: 46ch; color: rgba(243, 246, 255, .88); }
+.sign .acts { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 20px; align-items: center; }
+.sign .small { font-size: 14px; color: rgba(243, 246, 255, .62); }
+.sign .small a { font-weight: 700; color: var(--snow); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.facts li { padding: 5px 12px 4px; border: 2px solid rgba(243, 246, 255, .22); border-radius: 999px; font: 700 13px/1.3 var(--body); letter-spacing: .04em; color: var(--gold); background: rgba(7, 11, 34, .6); }
+.ca { display: flex; gap: 12px; align-items: stretch; margin-top: 16px; }
+.ca code { flex: 1; min-width: 0; padding: 11px 12px; border: 2px dashed rgba(255, 208, 77, .55); border-radius: 12px; background: rgba(0, 0, 0, .35); font: 600 14px/1.4 var(--mono); color: var(--gold); overflow-wrap: anywhere; user-select: all; }
+.ca .cta { flex: none; align-self: center; }
+.stickers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.stickers li { position: relative; aspect-ratio: 1; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: rgba(22, 32, 90, .55); }
+.stickers li:nth-child(4n+2) { background: rgba(255, 208, 77, .16); } .stickers li:nth-child(4n+3) { background: rgba(47, 230, 160, .14); } .stickers li:nth-child(4n) { background: rgba(255, 61, 85, .16); }
+.stickers img { position: absolute; left: 50%; top: 8%; height: 68%; width: auto; max-width: none; transform: translateX(-50%) rotate(var(--r, 0deg)); }
+.stickers b { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font: 400 clamp(10px, 1.15vw, 13px)/1 var(--display); color: var(--c, #ffd04d); letter-spacing: .03em; white-space: nowrap; text-shadow: 0 2px 0 var(--ink), 0 0 6px var(--ink); }
+.buried { width: clamp(120px, 15vw, 190px); opacity: .95; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .4)); }
+.buried svg { width: 100%; height: auto; overflow: visible; }
+
+/* the support level, made of sweets: he goes straight through it */
+.support { position: relative; height: 300px; margin-top: calc(var(--vh) * 4); }
+.support .level { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; border-top: 2px dashed rgba(47, 230, 160, .7); }
+.support .level b { position: absolute; right: 14px; top: -24px; font: 700 12px/1 var(--body); letter-spacing: .12em; color: var(--pump); }
+.support.broken .level { border-top-color: rgba(255, 61, 85, .6); }
+.support.broken .level b { color: var(--crash); }
+.pile { position: absolute; inset: 0; pointer-events: none; }
+.pile.back { z-index: 2; } .pile.front { z-index: 6; }
+.candy { position: absolute; left: 0; top: 0; width: var(--s); height: auto; transform: translate(var(--x), var(--y)) rotate(var(--r)); overflow: visible; }
+.pile.splash .candy.hop { animation: hop 1s cubic-bezier(.2, .8, .4, 1) var(--o, 0s) 1; }
+@keyframes hop { 0% { transform: translate(var(--x), var(--y)) rotate(var(--r)); } 40% { transform: translate(calc(var(--x) + var(--dx)), calc(var(--y) + var(--dy))) rotate(calc(var(--r) + 120deg)); } 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+.fineprint { position: relative; z-index: 4; max-width: 430px; margin: calc(var(--vh) * 9) 20px 0 calc(var(--sx) + var(--sw) / 2 + 40px); padding: 0; text-align: left; font-size: 13px; line-height: 1.55; color: rgba(243, 246, 255, .5); }
+.fineprint .links { display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: flex-start; margin-bottom: 10px; font-weight: 700; font-size: 14px; color: rgba(243, 246, 255, .85); }
+@media (max-width: 760px) { .fineprint { margin-left: calc(var(--sw) + 24px); margin-right: 14px; } }
+
+/* ---------- the game, at the bottom of the chart ---------- */
+.arena { position: relative; z-index: 3; height: 100vh; height: 100svh; min-height: 420px; background: linear-gradient(#060a1c 0%, #111a44 45%, #221a48 80%, #2a1736 100%); overflow: hidden; }
+.arena iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; opacity: 0; transition: opacity .5s; }
+.arena.ready iframe { opacity: 1; }
+.nogame { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; }
+.arena.ready .nogame { display: none; }
+.nogame .floor { position: absolute; left: 0; right: 0; top: 62%; bottom: 0; background: #0a0d26; border-top: 5px solid #e8495e; box-shadow: 0 -2px 22px 4px rgba(255, 61, 85, .22); transform: skewY(4deg); transform-origin: 0 0; }
+.nogame .card { position: relative; display: grid; gap: 14px; justify-items: center; margin-top: calc(var(--vh) * -18); }
+.nogame .logo { font: 400 clamp(46px, 11vw, 84px)/.88 var(--display); color: var(--snow); text-shadow: 0 5px 0 var(--ink), 0 0 28px rgba(255, 61, 85, .28); }
+.nogame .logo b { display: block; font-weight: 400; color: var(--crash); }
+.nogame p { max-width: 32ch; color: rgba(243, 246, 255, .86); }
+.nogame .wait { font: 700 12px/1 var(--body); letter-spacing: .12em; color: rgba(243, 246, 255, .5); }
+.backup { position: absolute; z-index: 7; left: 10px; top: 10px; min-height: 34px; padding: 6px 14px; font-size: 12px; letter-spacing: .08em; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.backup.on { opacity: .92; pointer-events: auto; }
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .corner { top: 10px; right: 10px; gap: 8px; }
+  .rows { padding-top: 150px; }
+  .row { grid-template-columns: calc(var(--sw) + 16px) 1fr; min-height: 0; padding: 0 0 calc(var(--vh) * 4); align-items: start; }
+  .row .sign, .row:nth-child(even) .sign { grid-column: 2; grid-row: auto; justify-self: stretch; margin: 0 12px 0 16px; }
+  .row .buried, .row:nth-child(even) .buried { grid-column: 2; grid-row: auto; justify-self: center; margin: calc(var(--vh) * 12) 0; width: 44%; }
+  .sign { padding: 28px 16px 18px; border-radius: 18px; }
+  .sign::after, .row:nth-child(even) .sign::after { left: auto; right: 100%; width: 20px; top: 36px; background: radial-gradient(circle at 4px 50%, var(--snow) 0 3.5px, transparent 4.5px), linear-gradient(rgba(243, 246, 255, .3), rgba(243, 246, 255, .3)) 100% 50% / calc(100% - 6px) 2px no-repeat; }
+  .sign h2 { font-size: 27px; }
+  .ca { flex-direction: column; }
+  .ca code { font-size: 13px; }
+  .ca .cta { align-self: flex-start; }
+  .stickers { grid-template-columns: repeat(2, 1fr); }
+  .stickers b { font-size: 12px; }
+  .support { height: 250px; }
+  .graffiti { font-size: 12px; padding: 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .bulb, .title .flush span, #bells[aria-pressed="true"] svg, .garden.go .notes i { animation: none; }
+  .garden.go .snowman, .garden.go .snowman svg, .garden.go #door, .garden.go .privy { animation: none; }
+  .garden .snowman { opacity: 0; }
+  .pile.splash .candy.hop { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="corner" id="corner">
+  <button class="ghost" id="bells" type="button" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/><path d="M12 3v2"/></svg>
+    <span id="bellsLabel">Bells off</span>
+  </button>
+  <a class="cta sm" data-link="buy" href="https://pump.fun/coin/Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump" target="_blank" rel="noopener">Buy</a>
+</div>
+
+<main>
+<!-- ================= garden ================= -->
+<section class="garden" id="garden" aria-label="A snowy garden with an outhouse">
+  <div class="stars"></div>
+  <div class="ghosts" id="skyGhosts" aria-hidden="true"></div>
+  <div class="moon"></div>
+  <div class="hill back"></div><div class="hill back2"></div>
+  <div class="tree t3"><svg viewBox="0 0 120 190" aria-hidden="true"><use href="#pine"/></svg></div>
+  <div class="tree t2"><svg viewBox="0 0 120 190" aria-hidden="true"><use href="#pine"/></svg></div>
+  <div class="hill front"></div>
+  <div class="fence"></div>
+
+  <div class="title">
+    <h1>Shit<b>mas</b></h1>
+    <p class="tag">The festive poo of Solana.</p>
+    <p class="sub">A snowman walked into an outhouse. What came out fell down a red candle and landed in a game.</p>
+    <a class="flush" href="#what">Scroll down to flush <span aria-hidden="true">&#8595;</span></a>
+  </div>
+
+  <div class="privy" aria-hidden="true">
+    <svg viewBox="0 0 240 330">
+      <ellipse cx="120" cy="322" rx="128" ry="12" fill="#d5e0f7"/>
+      <path d="M36 112 L204 104 L210 320 L30 320 Z" fill="#a96c3b" stroke="#150f17" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M70 110 L67 318 M104 108 L102 318 M138 107 L138 318 M172 105 L174 318" stroke="#7a4a26" stroke-width="3"/>
+      <rect x="72" y="150" width="96" height="164" fill="#2a1510" stroke="#150f17" stroke-width="5"/>
+      <ellipse cx="120" cy="250" rx="34" ry="52" fill="#ffcf6a" opacity=".32"/>
+      <g id="door">
+        <rect x="72" y="150" width="96" height="164" fill="#8f5932" stroke="#150f17" stroke-width="5"/>
+        <path d="M104 152 V312 M136 152 V312" stroke="#6f4324" stroke-width="3"/>
+        <path d="M120 222 C102 204 92 190 104 180 C112 174 120 180 120 188 C120 180 128 174 136 180 C148 190 138 204 120 222 Z" fill="#ffd66b" stroke="#150f17" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="154" cy="246" r="6" fill="#ffcf4a" stroke="#150f17" stroke-width="3.5"/>
+        <rect x="68" y="168" width="14" height="8" rx="2" fill="#3a3340" stroke="#150f17" stroke-width="2.5"/>
+        <rect x="68" y="284" width="14" height="8" rx="2" fill="#3a3340" stroke="#150f17" stroke-width="2.5"/>
+      </g>
+      <circle cx="120" cy="132" r="15" fill="none" stroke="#150f17" stroke-width="12"/>
+      <circle cx="120" cy="132" r="15" fill="none" stroke="#1f8a5b" stroke-width="7"/>
+      <circle cx="109" cy="124" r="2.6" fill="#e0242c"/><circle cx="133" cy="128" r="2.6" fill="#ffcf4a"/><circle cx="118" cy="146" r="2.6" fill="#e0242c"/>
+      <path d="M120 118 l-9 -7 v12 z M120 118 l9 -7 v12 z" fill="#e0242c" stroke="#150f17" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M18 100 L222 72 L230 106 L14 130 Z" fill="#6e3f22" stroke="#150f17" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M10 102 Q60 66 120 70 Q186 52 232 76 L230 98 Q214 112 194 98 Q176 114 154 100 Q132 118 110 102 Q88 120 66 106 Q44 122 12 114 Z" fill="#f4f8ff" stroke="#150f17" stroke-width="5" stroke-linejoin="round"/>
+      <g stroke="#150f17" stroke-width="2.5">
+        <circle cx="34" cy="134" r="5.5" fill="#e0242c"/><circle cx="76" cy="130" r="5.5" fill="#ffcf4a"/><circle cx="162" cy="121" r="5.5" fill="#37c987"/><circle cx="206" cy="116" r="5.5" fill="#5aa9ff"/>
+      </g>
+      <path d="M22 318 Q52 300 84 316 M150 316 Q186 298 220 318" fill="none" stroke="#f4f8ff" stroke-width="12" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="notes" aria-hidden="true"><i>&#9834;</i><i>&#9835;</i></div>
+  <div class="snowman" aria-hidden="true">
+    <svg viewBox="0 0 140 200">
+      <g stroke="#150f17" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M44 96 L14 76 M22 82 L16 66 M24 82 L8 84" fill="none" stroke-width="4"/>
+        <path d="M96 96 L122 110" fill="none" stroke-width="4"/>
+        <circle cx="70" cy="152" r="42" fill="#f7fbff"/>
+        <circle cx="70" cy="94" r="30" fill="#f7fbff"/>
+        <circle cx="70" cy="50" r="22" fill="#f7fbff"/>
+        <path d="M46 66 Q70 78 94 66 L96 76 Q70 90 44 76 Z" fill="#e0242c"/>
+        <path d="M88 72 L104 104 L92 108 L80 78 Z" fill="#e0242c"/>
+        <rect x="52" y="8" width="36" height="24" rx="3" fill="#221a2c"/>
+        <rect x="42" y="28" width="56" height="8" rx="4" fill="#221a2c"/>
+        <path d="M58 54 L28 58 L58 62 Z" fill="#ff8a2a" stroke-width="3"/>
+        <rect x="116" y="100" width="22" height="18" rx="5" fill="#fff" stroke-width="3.5"/>
+        <path d="M138 106 q8 10 0 20" fill="none" stroke="#fff" stroke-width="6"/>
+      </g>
+      <rect x="52" y="20" width="36" height="6" fill="#e0242c"/>
+      <circle cx="60" cy="45" r="3" fill="#150f17"/><circle cx="72" cy="44" r="3" fill="#150f17"/>
+      <circle cx="68" cy="86" r="3.4" fill="#150f17"/><circle cx="68" cy="102" r="3.4" fill="#150f17"/>
+      <ellipse cx="127" cy="109" rx="4" ry="5" fill="#cfd8ea"/>
+      <path d="M92 150 Q98 172 84 186" fill="none" stroke="#cfdcf5" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+
+  <canvas class="snowfall" id="snow" aria-hidden="true"></canvas>
+  <div class="garland" id="garland" aria-hidden="true"></div>
+</section>
+
+<!-- ================= the way down ================= -->
+<div class="fall" id="fall">
+  <div class="faller" id="faller" aria-hidden="true">
+    <div class="drift" id="drift">
+      <div class="whoosh"><i></i><i></i><i></i></div>
+      <div class="spin" id="spin"><img src="shitmas.png" alt="" width="263" height="654"></div>
+    </div>
+  </div>
+
+  <section class="earth" id="earth">
+    <div class="ghosts" id="deepGhosts" aria-hidden="true"></div>
+    <div class="priceline" aria-hidden="true"></div>
+    <span class="ath" aria-hidden="true">ALL-TIME HIGH</span>
+    <div class="shaft" id="shaft" aria-hidden="true"></div>
+  <div class="seat" aria-hidden="true">
+    <svg viewBox="0 0 250 30">
+      <path d="M0 0 H70 Q64 12 72 26 H0 Z M250 0 H180 Q186 12 178 26 H250 Z" fill="#a96c3b" stroke="#150f17" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M0 13 H66 M250 13 H184" stroke="#7a4a26" stroke-width="3"/>
+    </svg>
+  </div>
+
+
+    <div class="rows" id="rows">
+      <div class="row">
+        <article class="sign" id="what">
+          <span class="mkt">MARKET &minus;12%</span>
+          <h2>A jolly turd in a <b>Santa hat</b></h2>
+          <p>Shitmas is a Solana meme coin from pump.fun. It has no roadmap, no utility and no promises. It has a hat, a beard, a game, a sticker pack and people who take Christmas far too unseriously.</p>
+          <ul class="facts"><li>SOLANA</li><li>1,000,000,000 SUPPLY</li><li>LAUNCHED ON PUMP.FUN</li></ul>
+        </article>
+      <div class="buried" aria-hidden="true">
+        <svg viewBox="0 0 190 150"><g stroke="#150f17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <rect x="40" y="62" width="96" height="74" rx="6" fill="#2f6fe0" transform="rotate(-9 88 99)"/>
+          <rect x="34" y="46" width="108" height="24" rx="6" fill="#5aa9ff" transform="rotate(-9 88 58)"/>
+          <path d="M82 44 L96 138" stroke="#ffcf4a" stroke-width="12"/>
+          <path d="M84 44 C58 16 44 40 82 46 C120 18 134 36 86 46" fill="#ffcf4a"/>
+          <path d="M150 112 q14 -10 26 4 M12 128 q10 -12 22 -2" fill="none" stroke="#3a2015"/>
+        </g></svg>
+      </div>
+      </div>
+
+      <div class="row">
+        <article class="sign" id="ca">
+          <span class="mkt">MARKET &minus;35%</span>
+          <h2>The one and only <b>contract address</b></h2>
+          <div class="ca">
+            <code id="caText">Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump</code>
+            <button class="cta sm" id="copy" type="button">Copy</button>
+          </div>
+          <p class="small" id="copyHint" role="status">Check every character before you buy. Anything else is somebody else's turd.</p>
+          <p class="small"><a data-link="explorer" href="https://solscan.io/token/Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump" target="_blank" rel="noopener">See it on Solscan</a></p>
+        </article>
+      <div class="buried" aria-hidden="true">
+        <svg viewBox="0 0 190 150"><g stroke="#150f17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M20 118 C40 96 46 132 70 108 C92 86 100 126 124 104" fill="none" stroke="#150f17" stroke-width="27"/>
+          <path d="M20 118 C40 96 46 132 70 108 C92 86 100 126 124 104" fill="none" stroke="#f08ba0" stroke-width="18"/>
+          <circle cx="136" cy="92" r="20" fill="#f08ba0"/>
+          <path d="M120 82 Q136 40 162 70 Z" fill="#e0242c"/>
+          <path d="M118 84 Q138 74 160 74" fill="none" stroke="#f4f8ff" stroke-width="9"/>
+          <circle cx="164" cy="66" r="7" fill="#f4f8ff"/>
+        </g>
+        <circle cx="131" cy="92" r="3" fill="#150f17"/><circle cx="143" cy="90" r="3" fill="#150f17"/>
+        <path d="M132 101 q6 5 12 0" fill="none" stroke="#150f17" stroke-width="3" stroke-linecap="round"/></svg>
+      </div>
+      </div>
+
+      <div class="row">
+        <article class="sign" id="stickers">
+          <span class="mkt">MARKET &minus;69%</span>
+          <h2>Say it with <b>a turd</b></h2>
+          <p>Eight animated Telegram stickers for every mood the market can put you in.</p>
+        <ul class="stickers" id="stickerList">
+          <li style="--r:-4deg"><img src="shitmas.png" alt="" loading="lazy"><b data-t="GM">GM</b></li>
+          <li style="--r:6deg"><img src="shitmas.png" alt="" loading="lazy"><b data-t="WEN MOON?">WEN MOON?</b></li>
+          <li style="--r:24deg"><img src="shitmas.png" alt="" loading="lazy"><b data-t="TO THE MOON">TO THE MOON</b></li>
+          <li style="--r:-12deg"><img src="shitmas.png" alt="" loading="lazy"><b data-t="HODL">HODL</b></li>
+          <li style="--r:3deg;--c:#37e0a0"><img src="shitmas.png" alt="" loading="lazy"><b data-t="BUY THE DIP">BUY THE DIP</b></li>
+          <li style="--r:-8deg;--c:#37e0a0"><img src="shitmas.png" alt="" loading="lazy"><b data-t="WAGMI">WAGMI</b></li>
+          <li style="--r:90deg;--c:#ff5a6a"><img src="shitmas.png" alt="" loading="lazy"><b data-t="REKT">REKT</b></li>
+          <li style="--r:180deg;--c:#ff5a6a"><img src="shitmas.png" alt="" loading="lazy"><b data-t="RUGGED">RUGGED</b></li>
+        </ul>
+          <div class="acts" id="stickerActs" hidden><a class="ghost" data-link="stickers" href="#" target="_blank" rel="noopener">Add the sticker pack</a></div>
+        </article>
+      <div class="buried" aria-hidden="true">
+        <svg viewBox="0 0 190 150"><g stroke="#150f17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M48 132 V56 a22 22 0 0 1 44 0" fill="none" stroke-width="27"/>
+          <path d="M48 132 V56 a22 22 0 0 1 44 0" fill="none" stroke="#f4f8ff" stroke-width="17"/>
+          <path d="M48 132 V56 a22 22 0 0 1 44 0" fill="none" stroke="#e0242c" stroke-width="17" stroke-dasharray="12 16"/>
+          <path d="M112 112 l42 -22 M118 86 l30 30" stroke="#e9dcc6" stroke-width="12"/>
+          <circle cx="110" cy="114" r="8" fill="#e9dcc6"/><circle cx="156" cy="88" r="8" fill="#e9dcc6"/>
+        </g></svg>
+      </div>
+      </div>
+
+      <div class="row">
+        <article class="sign" id="buy">
+          <span class="mkt g">SUPPORT LEVEL</span>
+          <h2>Buy the dip. It is <b class="g">a deep one.</b></h2>
+          <p>Support is made of chocolate and he is about to go straight through it. The chart carries on below, and that part you can play.</p>
+          <div class="acts">
+            <a class="cta" data-link="buy" href="https://pump.fun/coin/Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump" target="_blank" rel="noopener">Buy Shitmas</a>
+            <button class="ghost" id="copy2" type="button">Copy CA</button>
+          </div>
+        </article>
+      <div class="buried" aria-hidden="true">
+        <svg viewBox="0 0 190 150"><g stroke="#150f17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M96 10 V140" stroke-width="6"/>
+          <rect x="70" y="34" width="52" height="86" rx="6" fill="#e0242c" transform="rotate(14 96 77)"/>
+          <path d="M30 132 q20 -22 40 -4 M126 136 q22 -20 44 -2" fill="none" stroke="#3a2015"/>
+          <path d="M140 40 l10 10 m0 -10 l-10 10" stroke="#f4f8ff" stroke-width="4"/>
+        </g></svg>
+      </div>
+      </div>
+    </div>
+
+    <div class="support" id="support" aria-hidden="true">
+      <div class="pile back" id="pileBack"></div>
+      <div class="level"><b id="levelLabel">SUPPORT</b></div>
+    </div>
+
+    <div class="fineprint">
+      <div class="links">
+        <a data-link="buy" href="https://pump.fun/coin/Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump" target="_blank" rel="noopener">pump.fun</a>
+        <a data-link="telegram" href="#" target="_blank" rel="noopener" hidden>Telegram</a>
+        <a data-link="x" href="#" target="_blank" rel="noopener" hidden>X</a>
+      </div>
+      <p>Shitmas is a meme coin made for fun. It has no intrinsic value and no promise of any return. Meme coins can go to zero, so never put in more than you can afford to lose. Nothing on this page is financial advice.</p>
+    </div>
+  </section>
+  <div class="pile front" id="pileFront" aria-hidden="true"></div>
+
+  <!-- ================= the game ================= -->
+  <section class="arena" id="arena" aria-label="Red Candle Run, the game">
+    <div class="nogame" id="nogame">
+      <div class="floor" aria-hidden="true"></div>
+      <div class="card">
+        <div class="logo"><b>Red Candle</b>Run</div>
+        <p>The market is crashing. Shitmas is getting richer.</p>
+        <a class="cta" data-link="game" href="game/index.html" target="_blank" rel="noopener" id="playLink" hidden>Play the game</a>
+        <span class="wait" id="gameWait">LOADING THE CHART</span>
+      </div>
+    </div>
+    <iframe id="gameFrame" title="Red Candle Run" allow="autoplay; clipboard-write; fullscreen" loading="eager"></iframe>
+    <button class="ghost backup" id="backup" type="button">&#9650; BACK UP</button>
+  </section>
+</div>
+</main>
+
+<!-- shared drawings -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="pine" viewBox="0 0 120 190">
+      <rect x="52" y="150" width="16" height="34" fill="#6f4526" stroke="#150f17" stroke-width="4"/>
+      <g stroke="#150f17" stroke-width="4.5" stroke-linejoin="round">
+        <path d="M60 78 L112 158 H8 Z" fill="#17694a"/>
+        <path d="M60 42 L100 110 H20 Z" fill="#1f8a5b"/>
+        <path d="M60 8 L88 62 H32 Z" fill="#27a06b"/>
+        <path d="M60 8 L72 30 Q62 38 60 30 Q54 40 48 30 Z" fill="#f4f8ff"/>
+        <path d="M34 86 Q46 98 58 88 Q70 102 86 88 L100 110 H20 Z" fill="#f4f8ff" opacity=".0"/>
+      </g>
+      <path d="M26 104 Q44 116 60 106 Q78 120 96 106" fill="none" stroke="#f4f8ff" stroke-width="7" stroke-linecap="round"/>
+      <path d="M16 152 Q40 166 60 154 Q84 170 106 154" fill="none" stroke="#f4f8ff" stroke-width="8" stroke-linecap="round"/>
+      <g stroke="#150f17" stroke-width="2.2"><circle cx="46" cy="72" r="5" fill="#e0242c"/><circle cx="74" cy="90" r="5" fill="#ffcf4a"/><circle cx="40" cy="128" r="5" fill="#5aa9ff"/><circle cx="82" cy="134" r="5" fill="#e0242c"/><circle cx="62" cy="52" r="4.5" fill="#ffcf4a"/></g>
+    </symbol>
+
+    <symbol id="c-bonbon" viewBox="0 0 64 30"><g stroke="#150f17" stroke-width="3" stroke-linejoin="round">
+      <path d="M16 15 L2 4 L6 15 L2 26 Z M48 15 L62 4 L58 15 L62 26 Z" fill="#f4f8ff"/>
+      <rect x="14" y="5" width="36" height="20" rx="7" fill="currentColor"/></g>
+      <path d="M24 6 L20 24 M34 6 L30 24 M44 6 L40 24" stroke="rgba(255,255,255,.55)" stroke-width="3"/></symbol>
+    <symbol id="c-cane" viewBox="0 0 34 60">
+      <path d="M11 56 V20 a8 8 0 0 1 16 0 v4" fill="none" stroke="#150f17" stroke-width="13" stroke-linecap="round"/>
+      <path d="M11 56 V20 a8 8 0 0 1 16 0 v4" fill="none" stroke="#f4f8ff" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M11 56 V20 a8 8 0 0 1 16 0 v4" fill="none" stroke="#e0242c" stroke-width="7.5" stroke-dasharray="6 8"/></symbol>
+    <symbol id="c-coin" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffcf4a" stroke="#150f17" stroke-width="3"/><circle cx="20" cy="20" r="11.5" fill="none" stroke="#c98a12" stroke-width="2.5"/>
+      <path d="M20 12 l2.4 5 5.4 .7 -4 3.8 1 5.4 -4.8 -2.6 -4.8 2.6 1 -5.4 -4 -3.8 5.4 -.7z" fill="#c98a12"/></symbol>
+    <symbol id="c-mint" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#f4f8ff" stroke="#150f17" stroke-width="3"/>
+      <g fill="#e0242c"><path d="M20 20 L20 4 A16 16 0 0 1 31 8 Z"/><path d="M20 20 L36 20 A16 16 0 0 1 32 31 Z"/><path d="M20 20 L20 36 A16 16 0 0 1 9 32 Z"/><path d="M20 20 L4 20 A16 16 0 0 1 8 9 Z"/></g></symbol>
+    <symbol id="c-choc" viewBox="0 0 52 38"><rect x="3" y="3" width="46" height="32" rx="5" fill="#6b3a1e" stroke="#150f17" stroke-width="3"/>
+      <path d="M18 4 V34 M34 4 V34 M4 19 H48" stroke="#4a2412" stroke-width="3"/><path d="M8 9 h6 M24 9 h6 M40 9 h4" stroke="#9a633c" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="c-ginger" viewBox="0 0 44 50"><g fill="#c47a35" stroke="#150f17" stroke-width="3" stroke-linejoin="round">
+      <path d="M22 20 C4 14 2 26 14 28 L10 44 C12 50 20 48 22 38 C24 48 32 50 34 44 L30 28 C42 26 40 14 22 20 Z"/><circle cx="22" cy="12" r="9.5"/></g>
+      <circle cx="19" cy="11" r="1.6" fill="#150f17"/><circle cx="25" cy="11" r="1.6" fill="#150f17"/><path d="M18 15 q4 3 8 0 M9 23 q3 2 5 0 M30 23 q3 2 5 0" fill="none" stroke="#f4f8ff" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="22" cy="27" r="1.8" fill="#e0242c"/><circle cx="22" cy="33" r="1.8" fill="#37c987"/></symbol>
+    <symbol id="c-truffle" viewBox="0 0 38 34"><circle cx="19" cy="14" r="12" fill="#4a2412" stroke="#150f17" stroke-width="3"/><path d="M12 9 q7 -5 14 0" fill="none" stroke="#8a5632" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M4 16 L8 31 H30 L34 16 Q28 22 24 17 Q19 23 14 17 Q10 22 4 16 Z" fill="currentColor" stroke="#150f17" stroke-width="3" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const CFG = Object.assign({
+    ca: 'Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump',
+    buy: 'https://pump.fun/coin/Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump',
+    explorer: 'https://solscan.io/token/Ega2JWfYufUtmhPCDa3KZySBmGfH2kUPxg3UTk8Epump',
+    game: 'game/index.html', embed: 'game/index.html#embed', stickers: '', telegram: '', x: ''
+  }, window.SHITMAS || {});
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const smooth = v => v * v * (3 - 2 * v);
+  const BULBS = ['#ff3d55', '#ffd04d', '#2fe6a0', '#69b8ff', '#ff8ad6'];        // the game's bulbs
+  // a small seeded random, so the lights, the candles and the sweets sit in the same places on every visit
+  let seed = 20261224;
+  const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+  /* ---------- links from config.js ---------- */
+  $('caText').textContent = CFG.ca;
+  document.querySelectorAll('[data-link]').forEach(a => {
+    const url = CFG[a.dataset.link];
+    if (url) { a.href = url; if (a.id !== 'playLink') a.hidden = false; } else if (a.getAttribute('href') === '#') a.hidden = true;
+  });
+  $('stickerActs').hidden = !CFG.stickers;
+
+  /* ---------- copy the contract address ---------- */
+  function copyCA(btn) {
+    const done = ok => {
+      const old = btn.dataset.label || btn.textContent; btn.dataset.label = old;
+      btn.textContent = ok ? 'Copied' : 'Select and copy';
+      if (!ok) { const r = document.createRange(); r.selectNodeContents($('caText')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('caText').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); }
+      $('copyHint').textContent = ok ? 'Address copied. Paste it and compare every character.' : 'Copying is blocked here. The address is selected, press Ctrl+C or long-press to copy.';
+      setTimeout(() => { btn.textContent = old; }, 2200);
+    };
+    try { navigator.clipboard.writeText(CFG.ca).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+  }
+  $('copy').addEventListener('click', e => copyCA(e.currentTarget));
+  $('copy2').addEventListener('click', e => copyCA(e.currentTarget));
+
+  /* ---------- lights: a string over the garden, one down each wall of the candle ---------- */
+  function bulb(x, y, i) {
+    const b = document.createElement('span'); b.className = 'bulb';
+    b.style.cssText = `left:${x}px;top:${y}px;--c:${BULBS[i % BULBS.length]};--d:${(3.6 + rnd() * 2.4).toFixed(2)}s;--o:${(-rnd() * 6).toFixed(2)}s`;
+    return b;
+  }
+  function buildGarland() {
+    const g = $('garland'), w = g.clientWidth; g.textContent = '';
+    const spans = Math.max(2, Math.round(w / 230)), sw = w / spans;                 // the game hangs its string in 230-unit spans, five bulbs each
+    const yAt = x => { const u = (x % sw) / sw; return 6 + 4 * 30 * u * (1 - u); };
+    let d = `M0 ${yAt(0)}`;
+    for (let x = 6; x <= w; x += 6) d += ` L${x} ${yAt(x).toFixed(1)}`;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.innerHTML = `<path d="${d}" fill="none" stroke="rgba(5,6,20,.9)" stroke-width="2.4"/>`;
+    g.appendChild(svg);
+    for (let i = 0; i < spans * 5; i++) { const x = (i + 0.5) * (sw / 5); g.appendChild(bulb(x, yAt(x) + 1, i)); }
+  }
+  function buildShaftLights() {
+    const s = $('shaft'); s.querySelectorAll('.bulb, .graffiti').forEach(n => n.remove());
+    const h = s.clientHeight, w = s.clientWidth, stop = h - innerHeight * 0.55;
+    let i = 0;
+    for (let y = 150; y < stop; y += 104) { s.appendChild(bulb(i % 2 ? w - 16 : 16, y, i)); i++; }
+    // scribbles on the back wall, between the cards
+    const words = ['WEN BOTTOM?', 'still falling', 'is this the bottom?', 'nope'];
+    [...document.querySelectorAll('#rows .row')].forEach((r, k) => {
+      if (!words[k]) return;
+      const gEl = document.createElement('span'); gEl.className = 'graffiti'; gEl.textContent = words[k];
+      gEl.style.top = (r.getBoundingClientRect().bottom - s.getBoundingClientRect().top - 10) + 'px'; s.appendChild(gEl);
+    });
+  }
+
+  /* ---------- the faded chart behind everything ---------- */
+  function ghost(box, x, yc, h, up) { const c = document.createElement('i'); c.className = up ? 'gc up' : 'gc'; c.style.cssText = `left:${x.toFixed(0)}px;top:${(yc - h / 2).toFixed(0)}px;height:${h.toFixed(0)}px`; box.appendChild(c); }
+  function buildGhosts() {
+    seed = 4242;
+    const sky = $('skyGhosts'); sky.textContent = '';
+    const sw = sky.clientWidth, sh = sky.clientHeight;
+    for (let i = 0, x = 40; x < sw + 40; i++, x += 96)                                 // the game's own spacing and slope
+      ghost(sky, x, sh * 0.36 + (x - sw * 0.5) * 0.18 + 46 * Math.sin(i * 0.61) + 30 * Math.sin(i * 0.23 + 1.7), 50 + rnd() * 130, rnd() < 0.3);
+    const deep = $('deepGhosts'); deep.textContent = '';
+    const w = deep.clientWidth, h = deep.clientHeight, legs = 3, per = Math.max(5, Math.round(w / 110));
+    for (let l = 0; l < legs; l++) for (let k = 0; k < per; k++) {                      // three legs down, left to right, each lower than the last
+      const u = (k + 0.5) / per, x = u * w, y0 = 160 + (h - 520) * (l / legs), y1 = 160 + (h - 520) * ((l + 1) / legs);
+      ghost(deep, x, y0 + (y1 - y0) * u + 60 * Math.sin(k * 0.9 + l), 110 + rnd() * 230, rnd() < 0.24);
+    }
+  }
+
+  /* ---------- the support level: a band of sweets across the page ---------- */
+  const KINDS = [['c-bonbon', 64 / 30, 1.25], ['c-bonbon', 64 / 30, 1.25], ['c-coin', 1, .8], ['c-mint', 1, .8], ['c-choc', 52 / 38, 1.05], ['c-ginger', 44 / 50, .95], ['c-truffle', 38 / 34, .85], ['c-cane', 34 / 60, .7]];
+  const CANDY = ['#ff3d55', '#ffd04d', '#2fe6a0', '#69b8ff', '#ff8ad6'];
+  // the front layer lives outside the earth so it can sit above the faller; lay it exactly over the band
+  function placeFront() {
+    const fr = $('fall').getBoundingClientRect(), sr = $('support').getBoundingClientRect();
+    $('pileFront').style.cssText = `inset:auto;left:0;right:0;top:${(sr.top - fr.top).toFixed(0)}px;height:${sr.height.toFixed(0)}px`;
+    return sr;
+  }
+  function buildPile() {
+    seed = 12251225;
+    const back = $('pileBack'), front = $('pileFront'), sup = $('support');
+    for (const p of [back, front]) p.querySelectorAll('.candy').forEach(n => n.remove());
+    const sr = placeFront();
+    const w = sr.width, h = sr.height, small = w < 760;
+    const fall = $('faller').offsetLeft + $('faller').offsetWidth / 2, reach = small ? 80 : 150, base = small ? 32 : 42;
+    const n = Math.round(clamp(w / 4.6, 70, 300));
+    for (let i = 0; i < n; i++) {
+      const [id, ar, k] = KINDS[Math.floor(rnd() * KINDS.length)];
+      const s = base * k * (0.85 + rnd() * 0.45), x = rnd() * (w + 40) - 20;
+      const g = (rnd() + rnd() + rnd()) / 3 - 0.5, y = h * (0.5 + g * 0.9 + 0.07 * Math.sin(x / w * 11));      // thick in the middle, loose at the edges
+      const near = Math.abs(x - fall) < reach;
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      el.setAttribute('viewBox', document.getElementById(id).getAttribute('viewBox'));
+      el.setAttribute('class', near ? 'candy hop' : 'candy'); el.innerHTML = `<use href="#${id}"/>`;
+      el.style.cssText = `--s:${s.toFixed(0)}px;--x:${(x - s / 2).toFixed(0)}px;--y:${(y - s / ar / 2).toFixed(0)}px;--r:${(rnd() * 360).toFixed(0)}deg;color:${CANDY[Math.floor(rnd() * CANDY.length)]};` +
+        `--dx:${((x - fall) * 0.7 + (rnd() - .5) * 40).toFixed(0)}px;--dy:${(30 + rnd() * 120).toFixed(0)}px;--o:${(rnd() * 0.1).toFixed(2)}s`;
+      ((near ? rnd() < 0.55 : rnd() < 0.3) ? front : back).appendChild(el);
+    }
+  }
+
+  /* ---------- snow over the garden ---------- */
+  const snow = $('snow'), sctx = snow.getContext('2d');
+  let flakes = [], snowOn = true, sw = 0, sh = 0;
+  function sizeSnow() {
+    const r = snow.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    sw = r.width; sh = r.height; snow.width = sw * dpr; snow.height = sh * dpr; sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(clamp(sw / 11, 36, 120));
+    flakes = Array.from({ length: n }, () => ({ x: Math.random() * sw, y: Math.random() * sh, r: 1 + Math.random() * 2.4, v: 14 + Math.random() * 30, p: Math.random() * 6.3, d: 6 + Math.random() * 14 }));
+    drawSnow(0);
+  }
+  function drawSnow(dt) {
+    sctx.clearRect(0, 0, sw, sh); sctx.fillStyle = '#f3f6ff';
+    for (const f of flakes) {
+      f.y += f.v * dt; f.p += dt * 0.9; if (f.y > sh + 4) { f.y = -4; f.x = Math.random() * sw; }
+      sctx.globalAlpha = 0.3 + f.r / 5; sctx.beginPath(); sctx.arc(f.x + Math.sin(f.p) * f.d, f.y, f.r, 0, 6.3); sctx.fill();
+    }
+  }
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { snowOn = es[0].isIntersecting; }).observe($('garden'));
+
+  /* ---------- the game at the bottom ---------- */
+  const arena = $('arena'), frameEl = $('gameFrame');
+  const GAME = { asked: false, ready: false, hero: null, state: 'title', paused: false, landed: false, failed: false };
+  const say = type => { try { frameEl.contentWindow.postMessage({ src: 'shitmas-site', type }, '*'); } catch (e) {} };
+  function loadGame() {
+    if (GAME.asked || !CFG.embed) { if (!CFG.embed) gameFailed(); return; }
+    GAME.asked = true; frameEl.src = CFG.embed;
+    setTimeout(() => { if (!GAME.ready) gameFailed(); }, 9000);
+  }
+  function gameFailed() { if (GAME.ready) return; GAME.failed = true; $('gameWait').hidden = true; $('playLink').hidden = !CFG.game; }
+  addEventListener('message', e => {
+    const m = e.data; if (!m || m.src !== 'rcr' || e.source !== frameEl.contentWindow) return;
+    if (m.type === 'hero') { GAME.hero = m; if (!GAME.ready) { GAME.ready = true; GAME.failed = false; arena.classList.add('ready'); } }
+    else if (m.type === 'state') {
+      GAME.state = m.state; GAME.paused = !!m.paused;
+      if (m.state === 'run' && Bells.on) { Bells.set(false); showBells(); }          // the game has its own music
+    }
+  });
+  if ('IntersectionObserver' in window) new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { loadGame(); ob.disconnect(); } }, { rootMargin: '300% 0px' }).observe(arena); else loadGame();
+  $('backup').addEventListener('click', () => { $('buy').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); });
+
+  /* ---------- the fall ---------- */
+  const fallEl = $('fall'), faller = $('faller'), drift = $('drift'), spin = $('spin'), garden = $('garden'), support = $('support');
+  let M = null, out = 0, lastY = 0, speed = 0, introDone = false, broke = false;
+  function measure() {
+    const hc = drift.offsetHeight, fs = getComputedStyle(faller);
+    const stick = parseFloat(fs.top) || innerHeight * 0.38;
+    const natural = fallEl.getBoundingClientRect().top + scrollY;                 // the sticky box in its place, while he still hangs from the seat
+    const maxY = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    M = { hc, off: drift.offsetTop, start: natural - stick, end: maxY, flips: $('shaft').clientWidth >= hc * 0.96 };
+    M.turns = M.flips ? Math.max(1, Math.round((M.end - M.start) / 1500)) : 0;
+  }
+  frame.n = 0;
+  function frame(now) {
+    const y = scrollY, vh = innerHeight;
+    if (!M || ++frame.n % 90 === 0) { measure(); if (frame.n % 360 === 0) placeFront(); }
+    const dt = Math.min(0.05, (now - (frame.t || now)) / 1000); frame.t = now;
+    speed += ((Math.abs(y - lastY) / Math.max(dt, 0.001)) - speed) * 0.2; lastY = y;
+    // 1. squeezing out: from the first peek to hanging free, over the scroll before he lets go
+    const pre = clamp(y / Math.max(1, M.start * 0.9), 0, 1);
+    const outTarget = Math.max(introDone ? 0.3 : 0, pre > 0 ? 0.3 + 0.7 * pre : 0);
+    out += (outTarget - out) * (calm ? 1 : 0.18);
+    const hidden = 1 - out;
+    // 2. falling: tumble with the scroll, upright again for the landing
+    const p = clamp((y - M.start) / Math.max(1, M.end - M.start), 0, 1);
+    const rot = calm ? 0 : (M.flips ? 360 * M.turns * smooth(p) : 0) + Math.sin(p * 40) * 14 * Math.sin(Math.PI * p);
+    spin.style.transform = `translateY(${(-hidden * 100).toFixed(2)}%) rotate(${rot.toFixed(1)}deg)`;
+    spin.style.clipPath = hidden > 0.004 ? `inset(${(hidden * 100).toFixed(2)}% -40% -40% -40%)` : 'none';
+    // 3. the last screen: leave the candle, drift over to where the runner stands in the game, shrink to his size
+    const ar = arena.getBoundingClientRect(), fr = faller.getBoundingClientRect();
+    const t = clamp(1 - (ar.bottom - vh) / Math.max(1, ar.height), 0, 1), e = smooth(clamp((t - 0.12) / 0.88, 0, 1));
+    const H = GAME.ready && GAME.hero ? GAME.hero : { x: ar.width * (ar.width < 760 ? 0.24 : 0.22), y: ar.height * 0.62 + ar.width * 0.22 * 0.07, h: M.hc * 0.6 };
+    const dx = (ar.left + H.x - (fr.left + fr.width / 2)) * e, dy = (Math.min(ar.top + H.y, vh - 12) - (fr.top + M.off + M.hc)) * e, sc = 1 + (H.h / M.hc - 1) * e;
+    drift.style.transform = e > 0 ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sc.toFixed(3)})` : 'none';
+    faller.style.setProperty('--v', (p > 0 && t < 0.9 && !calm ? clamp(speed / 1400, 0, 0.9) : 0).toFixed(2));
+    // hand over to the game's own runner once he stands on the spot; take him back if the page scrolls up again
+    if (GAME.ready) {
+      if (!GAME.landed && t >= 0.992) { GAME.landed = true; faller.classList.add('gone'); say('land'); try { frameEl.focus({ preventScroll: true }); } catch (err) {} }
+      else if (GAME.landed && t < 0.93) { GAME.landed = false; say('lift'); if (GAME.state === 'title') faller.classList.remove('gone'); }
+      if (!GAME.landed && GAME.state === 'title') faller.classList.remove('gone');
+    }
+    $('corner').classList.toggle('away', t > 0.55);
+    $('backup').classList.toggle('on', t > 0.9 && !(GAME.state === 'run' && !GAME.paused));
+    // the support level gives way as he goes through it
+    const sr = support.getBoundingClientRect(), mid = fr.top + M.off + M.hc * 0.5, through = mid > sr.top + sr.height * 0.42;
+    if (through !== broke && (through || mid < sr.top - 30)) {
+      broke = through; support.classList.toggle('broken', broke); $('levelLabel').textContent = broke ? 'SUPPORT BROKEN' : 'SUPPORT';
+      if (broke) { for (const pile of [$('pileFront'), $('pileBack')]) { pile.classList.remove('splash'); void pile.offsetWidth; pile.classList.add('splash'); } Bells.splash(); }
+    }
+    if (snowOn && !calm) drawSnow(dt);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- the snowman's visit ---------- */
+  function intro() {
+    if (calm || scrollY > 40) { garden.classList.add('go', 'done'); introDone = true; return; }
+    garden.classList.add('go');
+    setTimeout(() => { introDone = true; Bells.plop(); }, 5300);
+    setTimeout(() => garden.classList.add('done'), 5600);
+  }
+
+  /* ---------- soft bells (made in the browser, no sound file) ---------- */
+  const Bells = (() => {
+    let ac = null, bus = null, on = false, timer = 0, beat = 0, next = 0;
+    const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];      // C major pentatonic, two octaves
+    const TUNE = [4, null, 2, 3, 5, null, 4, 2, 3, null, 1, 2, 4, null, 0, null, 2, null, 3, 4, 6, null, 5, 3, 4, null, 2, 1, 2, null, null, null];
+    function open() {
+      if (ac) return true;
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      ac = new AC(); bus = ac.createGain(); bus.gain.value = 0;
+      const delay = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain();
+      delay.delayTime.value = 0.36; fb.gain.value = 0.32; wet.gain.value = 0.3;
+      bus.connect(ac.destination); bus.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(ac.destination);
+      return true;
+    }
+    function tone(f, t, vol, len, type) {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + len + 0.05);
+    }
+    function chime(f, t, v) { tone(f, t, v, 2.4); tone(f * 2.76, t, v * 0.3, 1.1); tone(f * 5.4, t, v * 0.1, 0.5); }
+    function sleigh(t, v) { for (let k = 0; k < 5; k++) tone(3400 + Math.random() * 4200, t + Math.random() * 0.035, v * (0.5 + Math.random() * 0.5), 0.1 + Math.random() * 0.16, 'triangle'); }
+    function tick() {
+      if (!on || !ac) return;
+      while (next < ac.currentTime + 0.25) {
+        sleigh(next, beat % 2 ? 0.012 : 0.022);
+        const n = TUNE[beat % TUNE.length];
+        if (n != null) { chime(NOTES[n], next, 0.07); if (beat % 8 === 0) chime(NOTES[n] / 2, next, 0.035); }
+        beat++; next += 0.46;
+      }
+    }
+    function set(v) {
+      if (v && !open()) return false;
+      on = v;
+      if (ac) {
+        if (v) { ac.resume && ac.resume(); next = Math.max(next, ac.currentTime + 0.08); bus.gain.cancelScheduledValues(ac.currentTime); bus.gain.setTargetAtTime(0.5, ac.currentTime, 0.4); clearInterval(timer); timer = setInterval(tick, 60); tick(); }
+        else { bus.gain.setTargetAtTime(0, ac.currentTime, 0.12); clearInterval(timer); }
+      }
+      return true;
+    }
+    return {
+      get on() { return on; }, set,
+      plop() { if (!on || !ac) return; const t = ac.currentTime; const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(110, t + 0.16);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.3); },
+      splash() { if (!on || !ac) return; const t = ac.currentTime; tone(150, t, 0.2, 0.3); for (let k = 0; k < 7; k++) tone(1800 + Math.random() * 2600, t + 0.03 + k * 0.035, 0.035, 0.18, 'triangle'); chime(NOTES[7], t + 0.25, 0.06); }
+    };
+  })();
+  const bellsBtn = $('bells');
+  function showBells() { bellsBtn.setAttribute('aria-pressed', String(Bells.on)); $('bellsLabel').textContent = Bells.on ? 'Bells on' : 'Bells off'; }
+  bellsBtn.addEventListener('click', () => {
+    const want = !Bells.on;
+    if (!Bells.set(want) && want) { $('bellsLabel').textContent = 'No sound here'; return; }
+    showBells();
+    try { localStorage.setItem('shitmas_bells', Bells.on ? '1' : '0'); } catch (e) {}
+  });
+  let remembered = false; try { remembered = localStorage.getItem('shitmas_bells') === '1'; } catch (e) {}
+  if (remembered) addEventListener('pointerdown', e => { if (!Bells.on && !e.target.closest('#bells') && Bells.set(true)) showBells(); }, { once: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && Bells.on) { Bells.set(false); showBells(); } });
+
+  /* ---------- go ---------- */
+  function build() { document.documentElement.style.setProperty('--vh', (innerHeight / 100) + 'px'); buildGarland(); buildGhosts(); buildShaftLights(); buildPile(); sizeSnow(); M = null; }
+  let rz = 0, lastW = innerWidth;
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 4) { lastW = innerWidth; build(); } else { M = null; placeFront(); } }, 160); });
+  addEventListener('load', () => { build(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { buildShaftLights(); placeFront(); M = null; });
+  build(); intro(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
