@@ -6,5 +6,5 @@ window.SHITMAS = {
   game: 'game/index.html',          // the game on its own page
   embed: 'game/index.html#embed',  // the game as it sits at the bottom of this page
   telegram: '',   // e.g. 'https://t.me/yourgroup'
-  x: ''           // e.g. 'https://x.com/yourhandle'
+  x: 'https://x.com/shitmas_solana'
 };
