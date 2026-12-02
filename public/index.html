@@ -769,6 +769,7 @@ h1, h2, p { margin: 0; }
     M.turns = M.flips ? Math.max(1, Math.round((M.end - M.start) / 1500)) : 0;
   }
   frame.n = 0;
+  let stillY = -1, stillAt = 0, settled = false, settleY = 0, settleK = 0, landAt = 0;
   function frame(now) {
     const y = scrollY, vh = innerHeight;
     if (!M || ++frame.n % 90 === 0) { measure(); if (frame.n % 360 === 0) placeFront(); }
@@ -786,19 +787,29 @@ h1, h2, p { margin: 0; }
     spin.style.clipPath = hidden > 0.004 ? `inset(${(hidden * 100).toFixed(2)}% -40% -40% -40%)` : 'none';
     // 3. the last screen: leave the candle, drift over to where the runner stands in the game, shrink to his size
     const ar = arena.getBoundingClientRect(), fr = faller.getBoundingClientRect();
-    const t = clamp(1 - (ar.bottom - vh) / Math.max(1, ar.height), 0, 1), e = smooth(clamp((t - 0.12) / 0.88, 0, 1));
+    // How far the game has come into the window. Some in-app browsers (X, Telegram) report a window that is a little
+    // shorter than the area the page really scrolls in, so the last few percent can be out of reach there: the landing
+    // is finished by 82%, and standing still near the end counts as arriving.
+    const tRaw = clamp(1 - (ar.bottom - Math.max(vh, document.documentElement.clientHeight)) / Math.max(1, ar.height), 0, 1);
+    if (Math.abs(y - stillY) > 2) { stillY = y; stillAt = now; if (settled && y < settleY - 24) settled = false; }
+    else if (!settled && tRaw >= 0.7 && now - stillAt > 700) { settled = true; settleY = y; }
+    if (tRaw < 0.6) settled = false;
+    settleK += ((settled ? 1 : 0) - settleK) * Math.min(1, dt * 6);
+    const t = tRaw + (1 - tRaw) * settleK, e = smooth(clamp((t - 0.12) / 0.7, 0, 1));
     const H = GAME.ready && GAME.hero ? GAME.hero : { x: ar.width * (ar.width < 760 ? 0.24 : 0.22), y: ar.height * 0.62 + ar.width * 0.22 * 0.07, h: M.hc * 0.6 };
     const dx = (ar.left + H.x - (fr.left + fr.width / 2)) * e, dy = (Math.min(ar.top + H.y, vh - 12) - (fr.top + M.off + M.hc)) * e, grow = 1 + 0.28 * smooth(clamp((p - 0.1) / 0.4, 0, 1)), sc = grow + (H.h / M.hc - grow) * e;
     drift.style.transform = e > 0 || grow > 1.002 ? `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sc.toFixed(3)})` : 'none';
     faller.style.setProperty('--v', (p > 0 && t < 0.9 && !calm ? clamp(speed / 1400, 0, 0.9) : 0).toFixed(2));
     // hand over to the game's own runner once he stands on the spot; take him back if the page scrolls up again
     if (GAME.ready) {
-      if (!GAME.landed && t >= 0.992) { GAME.landed = true; faller.classList.add('gone'); say('land'); try { frameEl.focus({ preventScroll: true }); } catch (err) {} }
-      else if (GAME.landed && t < 0.93) { GAME.landed = false; say('lift'); if (GAME.state === 'title') faller.classList.remove('gone'); }
+      if (!GAME.landed && t >= 0.86) { GAME.landed = true; landAt = now; faller.classList.add('gone'); say('land'); try { frameEl.focus({ preventScroll: true }); } catch (err) {} }
+      else if (GAME.landed && t < 0.76) { GAME.landed = false; say('lift'); if (GAME.state === 'title') faller.classList.remove('gone'); }
+      // the game says whether its runner is showing: if the first message got lost, say it again
+      else if (GAME.landed && GAME.hero && GAME.hero.hidden && now - landAt > 600) { landAt = now; say('land'); }
       if (!GAME.landed && GAME.state === 'title') faller.classList.remove('gone');
     }
     $('corner').classList.toggle('away', t > 0.55);
-    $('backup').classList.toggle('on', t > 0.9 && !(GAME.state === 'run' && !GAME.paused));
+    $('backup').classList.toggle('on', t > 0.8 && !(GAME.state === 'run' && !GAME.paused));
     // the support level gives way as he goes through it
     const sr = support.getBoundingClientRect(), mid = fr.top + M.off + M.hc * 0.5, through = mid > sr.top + sr.height * 0.42;
     if (through !== broke && (through || mid < sr.top - 30)) {
