@@ -70,3 +70,14 @@ Az oldal a játék színeit és betűit használja (Lilita One, Rubik, ugyanaz a
 Ugyanez a mappa Vercelre is feltehető: a Vercel a `public` mappát szolgálja ki, build nélkül.
 A `functions` mappa ott nem fut, ezért a játék Vercelen a `red-candle-run.pages.dev` ranglistáját
 használja (`public/game/config.js`), így a ranglista közös marad.
+
+## Egyetlen, örök ranglista
+
+A játék már csak egy ranglistát mutat (minden idők legjobbjai), és minden futam oda számít, a napi chartos is.
+A régi napi és heti táblákon maradt eredményeket egyszer át kell emelni:
+
+```
+npx wrangler d1 execute red-candle-run-scores --remote --file=migrate-lifetime.sql
+```
+
+(Az adatbázis nevét a `wrangler.toml` `database_name` sora adja; többször is lefuttatható, pontszámot nem csökkent.)

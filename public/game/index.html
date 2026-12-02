@@ -271,11 +271,6 @@ a.ghost[hidden]{display:none}
   <div id="board" class="overlay dim" hidden>
     <div class="board">
       <h2>Top bags</h2>
-      <div class="modes" id="lbTabs" role="group" aria-label="Leaderboard period" hidden>
-        <button class="mode" type="button" data-board="day" aria-pressed="false">Today</button>
-        <button class="mode" type="button" data-board="week" aria-pressed="true">This week</button>
-        <button class="mode" type="button" data-board="all" aria-pressed="false">All-time</button>
-      </div>
       <ol id="lbList"></ol>
       <p id="lbNote"></p>
       <button class="ghost" id="btnBoardClose" type="button">Close</button>
@@ -2391,7 +2386,7 @@ function frame(ms) {
    - config.js sets RCR_CONFIG.api  -> a public REST endpoint (self-hosted build), names typed by players
    - otherwise the page's shared store, where it is available -> one row per signed-in player */
 const CFG = window.RCR_CONFIG || {};
-const LB = { mode: 'off', state: 'loading', rows: [], me: null, myBest: 0, myDist: 0, myFlumes: 0, canPost: true, busy: false, db: null, user: null, nick: '', pid: '', token: 0, backTo: 'title', board: 'week', myRank: 0, hereBest: 0 };
+const LB = { mode: 'off', state: 'loading', rows: [], me: null, myBest: 0, myDist: 0, myFlumes: 0, canPost: true, busy: false, db: null, user: null, nick: '', pid: '', token: 0, backTo: 'title', board: 'all', myRank: 0, hereBest: 0 };
 try { LB.nick = localStorage.getItem('rcr_nick') || ''; LB.pid = localStorage.getItem('rcr_pid') || ''; LB.myBest = +localStorage.getItem('rcr_posted') || 0; LB.myFlumes = +localStorage.getItem('rcr_flumes') || 0; } catch (e) {}
 const lbStatus = msg => { $('lbStatus').textContent = msg || ''; };
 const cleanNick = v => String(v || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
@@ -2425,13 +2420,11 @@ function lbMine(best, dist, fl) { if (best > LB.myBest) { LB.myBest = best; LB.m
 
 async function lbFetch() {
   if (LB.mode !== 'api') return;
-  const board = LB.board;
   const ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(() => ctl && ctl.abort(), 8000);
   try {
-    const res = await fetch(CFG.api + '?board=' + board + (board === 'day' ? '&day=' + encodeURIComponent(CHART.day) : '') + '&limit=20&id=' + encodeURIComponent(LB.pid), { signal: ctl ? ctl.signal : undefined, cache: 'no-store' });
+    const res = await fetch(CFG.api + '?board=all&limit=20&id=' + encodeURIComponent(LB.pid), { signal: ctl ? ctl.signal : undefined, cache: 'no-store' });
     if (!res.ok) throw new Error('http ' + res.status);
     const data = await res.json();
-    if (board !== LB.board) { clearTimeout(timer); return; }                      // the tab changed while loading
     LB.rows = (Array.isArray(data.scores) ? data.scores : []).map(r => ({ name: cleanNick(r.name) || 'Player', best: Math.floor(+r.score) || 0, dist: Math.floor(+r.dist) || 0, flumes: clamp(Math.floor(+r.flumes) || 0, 0, 20), tier: clamp(Math.floor(+r.tier) || 0, 0, TIERS.length), mine: !!r.mine })).filter(r => r.best > 0);
     LB.myRank = data.me ? Math.floor(+data.me.rank) || 0 : 0; LB.hereBest = data.me ? Math.floor(+data.me.score) || 0 : 0;
     if (data.me) LB.myFlumes = Math.max(LB.myFlumes, Math.floor(+data.me.flumes) || 0);
@@ -2439,11 +2432,8 @@ async function lbFetch() {
   } catch (e) { LB.state = 'error'; }
   clearTimeout(timer); lbRender();
 }
-function lbTab(board) {
-  LB.board = board; LB.rows = []; LB.state = 'loading';
-  for (const b of $('lbTabs').querySelectorAll('.mode')) b.setAttribute('aria-pressed', String(b.dataset.board === board));
-  lbRender(); lbFetch();
-}
+// One board for everybody: the best bag each player has ever made, whichever chart it was made on.
+function lbLoad() { LB.rows = []; LB.state = 'loading'; lbRender(); lbFetch(); }
 
 async function lbRender() {
   if ($('board').hidden) return;
@@ -2477,7 +2467,7 @@ async function lbRender() {
 }
 function openBoard(from) {
   LB.backTo = from; $('board').hidden = false;
-  if (LB.mode === 'api') { $('lbTabs').hidden = false; lbTab((from === 'over' ? S.lastDaily : S.mode === 'daily') ? 'day' : 'week'); } else lbRender();
+  if (LB.mode === 'api') lbLoad(); else lbRender();
   $('btnBoardClose').focus({ preventScroll: true });
 }
 function closeBoard() { $('board').hidden = true; const b = LB.backTo === 'over' ? $('btnAgain') : $('btnPlay'); if (b) b.focus({ preventScroll: true }); }
@@ -2506,16 +2496,15 @@ async function lbPost(bag, dist) {
   if (nick.length < 2) { lbStatus('Type a name with at least 2 characters to post your score.'); return; }
   LB.busy = true; $('btnPost').disabled = true; lbStatus('Posting your score...');
   try {
-    const res = await fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: LB.pid, name: nick, score: bag, dist: dist, flumes: fl, mode: S.lastDaily ? 'daily' : 'endless', day: CHART.day, mult: S.mult }) });
+    const res = await fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: LB.pid, name: nick, score: bag, dist: dist, flumes: fl, mode: 'endless', chart: S.lastDaily ? 'daily' : 'endless', day: CHART.day, mult: S.mult }) });
     const data = await res.json().catch(() => ({}));
     if (res.status === 429) lbStatus('Too many posts at once. Wait a few seconds and post again.');
     else if (!res.ok || !data.ok) lbStatus('The score was not accepted. Check the name and try again.');
     else {
       LB.nick = nick; LB.myFlumes = Math.max(LB.myFlumes, Math.floor(+data.flumes) || 0, fl);
       try { localStorage.setItem('rcr_nick', nick); localStorage.setItem('rcr_flumes', String(LB.myFlumes)); } catch (e) {}
-      const names = { day: 'today', week: 'this week', all: 'all-time' };
-      const parts = (Array.isArray(data.ranks) ? data.ranks : []).filter(r => names[r.board]).map(r => names[r.board] + ' rank ' + (Math.floor(+r.rank) || '?'));
-      lbStatus('Posted: ' + (parts.join(', ') || 'saved') + '.' + (moreFl && fl >= FLUME.lordAt ? ' Log Lord rank added.' : ''));
+      const all = (Array.isArray(data.ranks) ? data.ranks : []).find(r => r.board === 'all');
+      lbStatus('Posted: ' + (all ? 'rank ' + (Math.floor(+all.rank) || '?') : 'saved') + '.' + (moreFl && fl >= FLUME.lordAt ? ' Log Lord rank added.' : ''));
     }
   } catch (e) { lbStatus('The leaderboard cannot be reached. Check your connection and post again.'); }
   LB.busy = false; $('btnPost').disabled = false;
@@ -2529,7 +2518,6 @@ $('nameForm').addEventListener('submit', e => { e.preventDefault(); lbPost(S.las
 $('btnBoard').addEventListener('click', () => openBoard('title'));
 $('btnBoard2').addEventListener('click', () => openBoard('over'));
 $('btnBoardClose').addEventListener('click', closeBoard);
-for (const b of $('lbTabs').querySelectorAll('.mode')) b.addEventListener('click', () => lbTab(b.dataset.board));
 
 /* ---------- token and today's real chart ---------- */
 const TOKEN = CFG.token && CFG.token.mint ? CFG.token : null;

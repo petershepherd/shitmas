@@ -3,7 +3,8 @@
 //        -> { board, scores: [{name, score, dist, flumes, mine}], me: {score, dist, flumes, rank} | null }
 //   POST /api/scores  {id, name, score, dist, flumes, mode: 'endless'|'daily', day}
 //        -> { ok, flumes, ranks: [{board, rank, best}] }
-// Endless runs go to the all-time board and to this week's board; daily-chart runs go to that day's board.
+// Every run counts for the all-time board, which is the one the game shows. Endless runs are also kept on
+// this week's board and daily-chart runs on that day's board, for older copies of the game that still ask for them.
 // One row per player per board; a post only ever raises that player's best there.
 // flumes = most Yule Log Flumes cleared in one run; 3 or more shows the Log Lord badge.
 import { cors, json, utcDay, isoWeek, FIB, FLUME_M, HOLDER_SHOWN_MS } from '../../server/lib.js';
@@ -127,7 +128,7 @@ export async function onRequestPost({ env, request }) {
       const today = utcDay(now), day = cleanDay(body.day) || today;
       const ok = day === today || (day === utcDay(now - 86400000) && now - Date.parse(today + 'T00:00:00Z') < 30 * 60000);
       if (!ok) return json({ error: 'day_closed' }, 422, headers);
-      keys = [['day', 'day:' + day]];
+      keys = [['day', 'day:' + day], ['all', null]];
     } else keys = [['week', boardKey('week', now)], ['all', null]];
 
     const ip = await sha256('rcr:' + (request.headers.get('CF-Connecting-IP') || 'unknown'));
