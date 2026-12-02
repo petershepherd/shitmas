@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shitmas</title>
-<meta name="description" content="Christmas turned into the biggest marketing campaign of the year. Shitmas, the Solana meme coin in a Santa hat, fell out of it. Scroll down with him and land in his game.">
+<meta name="description" content="We don't hate Christmas. We miss it. Shitmas is the festive poo who opted out of the shopping: less stuff, more Shitmas. Make a gift coupon, keep December 26, and land in his game.">
 <meta property="og:title" content="Shitmas, the festive poo of Solana">
-<meta property="og:description" content="All he wants for Christmas is nothing. Scroll down with Shitmas and land in his game.">
+<meta property="og:description" content="We don't hate Christmas. We miss it. Less stuff, more Shitmas.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#060a1c">
 <link rel="icon" type="image/png" href="shitmas.png">
@@ -188,6 +188,7 @@ h1, h2, p { margin: 0; }
 .row:nth-child(even) .sign::after { left: auto; right: 100%; background: radial-gradient(circle at 4px 50%, var(--snow) 0 3.5px, transparent 4.5px), linear-gradient(rgba(243, 246, 255, .3), rgba(243, 246, 255, .3)) 100% 50% / calc(100% - 6px) 2px no-repeat; }
 .sign .mkt { position: absolute; top: -13px; left: 18px; padding: 5px 11px 4px; border-radius: 999px; background: var(--ink); border: 2px solid rgba(255, 61, 85, .55); font: 700 12px/1 var(--body); letter-spacing: .1em; color: var(--crash); font-variant-numeric: tabular-nums; }
 .sign .mkt.g { border-color: rgba(47, 230, 160, .55); color: var(--pump); }
+.sign .mkt { white-space: nowrap; }
 .sign .mood { position: absolute; bottom: -13px; right: 18px; padding: 5px 11px 4px; border-radius: 999px; background: var(--ink); border: 2px solid rgba(47, 230, 160, .55); font: 700 12px/1 var(--body); letter-spacing: .1em; color: var(--pump); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sign h2 { font: 400 clamp(28px, 3vw, 38px)/1 var(--display); letter-spacing: .01em; text-wrap: balance; text-shadow: 0 4px 0 var(--ink); }
 .sign h2 b { font-weight: 400; color: var(--crash); }
@@ -203,6 +204,17 @@ h1, h2, p { margin: 0; }
 .qa { margin: 14px 0 0; display: grid; gap: 12px; }
 .qa dt { font: 400 18px/1.15 var(--display); letter-spacing: .01em; color: var(--snow); }
 .qa dd { margin: 3px 0 0; font-size: 15px; line-height: 1.4; color: rgba(243, 246, 255, .78); }
+.coupon-form { display: grid; gap: 12px; margin-top: 14px; }
+.coupon-form label { display: grid; gap: 5px; font: 700 11px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: rgba(243, 246, 255, .62); min-width: 0; }
+.coupon-form input { width: 100%; min-width: 0; font: 500 16px/1.2 var(--body); letter-spacing: 0; text-transform: none; color: var(--snow); background: rgba(7, 11, 34, .7); border: 2px solid rgba(243, 246, 255, .22); border-radius: 12px; padding: 11px 12px; }
+.coupon-form input::placeholder { color: rgba(243, 246, 255, .38); }
+.coupon-form input:focus-visible, .chip:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.coupon-form .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.coupon-form .acts { margin-top: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 700 12px/1 var(--body); color: var(--gold); background: rgba(7, 11, 34, .6); border: 2px solid rgba(243, 246, 255, .2); border-radius: 999px; padding: 7px 10px 6px; cursor: pointer; }
+.buried.coupon-out { width: clamp(230px, 27vw, 360px); opacity: 1; }
+.coupon-out img { display: block; width: 100%; height: auto; border-radius: 16px; background: #16205a; }
 .facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
 .facts li { padding: 5px 12px 4px; border: 2px solid rgba(243, 246, 255, .22); border-radius: 999px; font: 700 13px/1.3 var(--body); letter-spacing: .04em; color: var(--gold); background: rgba(7, 11, 34, .6); }
 .ca { display: flex; gap: 12px; align-items: stretch; margin-top: 16px; }
@@ -248,6 +260,8 @@ h1, h2, p { margin: 0; }
   .row { grid-template-columns: calc(var(--sw) + 16px) 1fr; min-height: 0; padding: 0 0 calc(var(--vh) * 4); align-items: start; }
   .row .sign, .row:nth-child(even) .sign { grid-column: 2; grid-row: auto; justify-self: stretch; margin: 0 12px 0 16px; }
   .row .buried, .row:nth-child(even) .buried { grid-column: 2; grid-row: auto; justify-self: center; margin: calc(var(--vh) * 9) 0; width: 66%; }
+  .coupon-form .pair { grid-template-columns: 1fr; }
+  .row .buried.coupon-out, .row:nth-child(even) .buried.coupon-out { width: 96%; margin: calc(var(--vh) * 5) 0 calc(var(--vh) * 9); }
   .steps li { grid-template-columns: 1fr; gap: 4px; }
   .sign { padding: 28px 16px 18px; border-radius: 18px; }
   .sign::after, .row:nth-child(even) .sign::after { left: auto; right: 100%; width: 20px; top: 36px; background: radial-gradient(circle at 4px 50%, var(--snow) 0 3.5px, transparent 4.5px), linear-gradient(rgba(243, 246, 255, .3), rgba(243, 246, 255, .3)) 100% 50% / calc(100% - 6px) 2px no-repeat; }
@@ -291,8 +305,8 @@ h1, h2, p { margin: 0; }
 
   <div class="title">
     <h1>Shit<b>mas</b></h1>
-    <p class="tag">All he wants for Christmas is nothing.</p>
-    <p class="sub">Christmas turned into the biggest marketing campaign of the year. He fell out of it, and he is having the time of his life.</p>
+    <p class="tag">We don't hate Christmas. We miss it.</p>
+    <p class="sub">Somewhere along the way it became ten weeks of shopping for one morning. All Shitmas wants for Christmas is nothing, so he opted out, and he is having the time of his life.</p>
     <a class="flush" href="#s1">Scroll down to flush <span aria-hidden="true">&#8595;</span></a>
   </div>
 
@@ -380,7 +394,7 @@ h1, h2, p { margin: 0; }
         <article class="sign" id="s1">
           <span class="mkt">OCTOBER</span>
           <h2>It starts <b>in October</b></h2>
-          <p>The pumpkins are still out when the first tinsel goes up. The shops play the songs, the coffee comes in red cups, and every screen agrees that this is the most magical time of the year. It is ten weeks away.</p>
+          <p>The pumpkins are still out when the first tinsel goes up. The shops play the songs, the coffee comes in red cups, and every screen agrees that this is the most magical time of the year. It is ten weeks away. The correct reply is &ldquo;Merry Shitmas&rdquo;.</p>
           <span class="mood">THINGS HE BOUGHT: 0</span>
         </article>
       <div class="buried" aria-hidden="true">
@@ -396,12 +410,11 @@ h1, h2, p { margin: 0; }
         </g></svg>
       </div>
       </div>
-
       <div class="row">
         <article class="sign" id="s2">
           <span class="mkt">BLACK FRIDAY</span>
           <h2>Then come <b>the deals</b></h2>
-          <p>Forty percent off. Only three left. A countdown that restarts every morning. Anything on the list could be at your door by Thursday, any week of the year, and it goes on the list anyway.</p>
+          <p>Forty percent off. Only three left. Anything on the list could be at your door by Thursday, any week of the year, and it goes on the list anyway. Then the lists, the queues and the wrapping paper by the kilometre. Two months of work for one day off.</p>
           <span class="mood">THINGS HE BOUGHT: 0</span>
         </article>
       <div class="buried" aria-hidden="true">
@@ -419,30 +432,6 @@ h1, h2, p { margin: 0; }
         </g></svg>
       </div>
       </div>
-
-      <div class="row">
-        <article class="sign" id="s2b">
-          <span class="mkt">DECEMBER</span>
-          <h2>Everybody <b>gets ready</b></h2>
-          <p>Lists, queues, wrapping paper by the kilometre. The tree has to look a certain way, and so does the table, and so does the family photo. Two months of work for one day off.</p>
-          <span class="mood">THINGS HE BOUGHT: 0</span>
-        </article>
-      <div class="buried" aria-hidden="true">
-        <svg viewBox="0 0 190 150"><g stroke="#150f17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-          <rect x="38" y="26" width="114" height="112" rx="10" fill="#f4f8ff"/>
-          <path d="M38 36 a10 10 0 0 1 10 -10 H142 a10 10 0 0 1 10 10 V56 H38 Z" fill="#e0242c"/>
-          <path d="M66 16 V36 M124 16 V36" stroke-width="7"/>
-        </g>
-        <g fill="#cfd8ee">
-          <rect x="52" y="68" width="16" height="14" rx="3"/><rect x="76" y="68" width="16" height="14" rx="3"/><rect x="100" y="68" width="16" height="14" rx="3"/><rect x="124" y="68" width="16" height="14" rx="3"/>
-          <rect x="52" y="90" width="16" height="14" rx="3"/><rect x="76" y="90" width="16" height="14" rx="3"/><rect x="100" y="90" width="16" height="14" rx="3"/><rect x="124" y="90" width="16" height="14" rx="3"/>
-          <rect x="52" y="112" width="16" height="14" rx="3"/><rect x="76" y="112" width="16" height="14" rx="3"/><rect x="124" y="112" width="16" height="14" rx="3"/>
-        </g>
-        <rect x="100" y="112" width="16" height="14" rx="3" fill="#ffcf4a"/>
-        <circle cx="108" cy="119" r="15" fill="none" stroke="#e0242c" stroke-width="4.5"/></svg>
-      </div>
-      </div>
-
       <div class="row">
         <article class="sign" id="s3">
           <span class="mkt">STILL DECEMBER</span>
@@ -464,12 +453,11 @@ h1, h2, p { margin: 0; }
         <path d="M95 26 C101 34 100 43 95 46 C90 43 89 34 95 26 Z" fill="#ff7a3d"/></svg>
       </div>
       </div>
-
       <div class="row">
         <article class="sign" id="s4">
-          <span class="mkt">DECEMBER 24</span>
-          <h2>The less he bought, <b class="g">the bigger he got</b></h2>
-          <p>Everyone else was getting smaller under the shopping bags. Shitmas kept getting rounder, jollier and harder to ignore. Look at him. He is bigger than when you started scrolling.</p>
+          <span class="mkt">DECEMBER 23</span>
+          <h2>Less stuff, <b class="g">more Shitmas</b></h2>
+          <p>Everyone else was getting smaller under the shopping bags. The less he bought, the rounder and jollier he got. Look at him. He is bigger than when you started scrolling.</p>
           <span class="mood">THINGS HE BOUGHT: 0</span>
         </article>
       <div class="buried" aria-hidden="true">
@@ -483,6 +471,36 @@ h1, h2, p { margin: 0; }
             <path d="M170 96 V34 M158 48 L170 30 L182 48" stroke="#2fe6a0" stroke-width="6"/>
           </g>
         </svg>
+      </div>
+      </div>
+      <div class="row">
+        <article class="sign" id="how">
+          <span class="mkt">DECEMBER 24</span>
+          <h2>How he <b class="g">does Christmas</b></h2>
+          <ol class="steps">
+            <li><b>One</b><span>One present, or none. <i>Draw names if you have to.</i></span></li>
+            <li><b>Two</b><span>Give an evening instead of a thing. <i>There is a coupon for that further down.</i></span></li>
+            <li><b>Three</b><span>See someone you have not seen in a while.</span></li>
+            <li><b>Four</b><span>Phone down, cocoa up.</span></li>
+            <li><b>Five</b><span>Keep going after the 25th. <i>Nobody is checking.</i></span></li>
+          </ol>
+          <span class="mood">THINGS HE BOUGHT: 0</span>
+        </article>
+      <div class="buried" aria-hidden="true">
+        <svg viewBox="0 0 190 150"><g stroke="#150f17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <g transform="translate(-20 14) scale(.86)">
+            <rect x="40" y="62" width="96" height="74" rx="6" fill="#2f6fe0" transform="rotate(-9 88 99)"/>
+            <rect x="34" y="46" width="108" height="24" rx="6" fill="#5aa9ff" transform="rotate(-9 88 58)"/>
+            <path d="M82 44 L96 138" stroke="#ffcf4a" stroke-width="12"/>
+            <path d="M84 44 C58 16 44 40 82 46 C120 18 134 36 86 46" fill="#ffcf4a"/>
+          </g>
+          <path d="M164 92 q20 2 18 18 q-2 14 -18 12" fill="none" stroke-width="13"/>
+          <path d="M164 92 q20 2 18 18 q-2 14 -18 12" fill="none" stroke="#f4f8ff" stroke-width="5"/>
+          <path d="M118 80 H166 V124 a10 10 0 0 1 -10 10 H128 a10 10 0 0 1 -10 -10 Z" fill="#f4f8ff"/>
+          <path d="M118 98 H166 V112 H118 Z" fill="#e0242c"/>
+          <ellipse cx="142" cy="80" rx="24" ry="6" fill="#6b3f22"/>
+          <path d="M132 64 q-8 -10 0 -20 q8 -10 0 -20 M152 66 q-8 -10 0 -20 q8 -10 0 -18" fill="none" stroke="rgba(243, 246, 255, .55)" stroke-width="4"/>
+        </g></svg>
       </div>
       </div>
 
@@ -507,23 +525,53 @@ h1, h2, p { margin: 0; }
         </g></svg>
       </div>
       </div>
-
       <div class="row">
         <article class="sign" id="s6">
           <span class="mkt">DECEMBER 26</span>
-          <h2>And the world <b>moves on</b></h2>
-          <p>The lights come down. The shops wheel out the next season. Everyone goes back to their January faces. Nobody told Shitmas it was over, so he is still singing.</p>
+          <h2>December 26 is <b class="g">Shitmas Day</b></h2>
+          <p>The world moves on: the lights come down and the shops wheel out the next season. Nobody told Shitmas it was over, so the day is his. No shops, no returns queue, no programme. Leftovers, people you like, nowhere to be. If you post the table, say &ldquo;Merry Shitmas&rdquo;.</p>
           <span class="mood">STILL BOUGHT: 0</span>
         </article>
       <div class="buried" aria-hidden="true">
         <svg viewBox="0 0 190 150"><g stroke="#150f17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M14 140 H178" stroke-width="5"/>
-          <rect x="146" y="98" width="20" height="14" fill="#7a4a22"/>
-          <path d="M22 106 L64 82 V94 L102 74 V90 L146 68 V140 L102 120 V134 L64 116 V128 Z" fill="#1f9d63"/>
-          <circle cx="40" cy="132" r="7" fill="#e0242c"/><circle cx="170" cy="132" r="6" fill="#ffcf4a"/>
-          <path d="M30 40 q16 -14 32 0 q16 14 32 0 q16 -14 32 0" fill="none" stroke="#3a4266" stroke-width="4"/>
-        </g>
-        <circle cx="30" cy="40" r="5.5" fill="#59607f"/><circle cx="62" cy="40" r="5.5" fill="#59607f"/><circle cx="94" cy="40" r="5.5" fill="#59607f"/><circle cx="126" cy="40" r="5.5" fill="#59607f"/></svg>
+          <ellipse cx="78" cy="118" rx="70" ry="16" fill="#f4f8ff"/>
+          <path d="M26 104 C26 62 64 50 92 60 C120 70 128 96 122 112 C100 124 46 124 26 104 Z" fill="#b8712f"/>
+          <path d="M96 66 C116 44 132 40 140 30" fill="none" stroke-width="16"/>
+          <path d="M96 66 C116 44 132 40 140 30" fill="none" stroke="#b8712f" stroke-width="8"/>
+          <circle cx="143" cy="26" r="8" fill="#f4f8ff"/>
+          <path d="M44 84 q12 -12 26 -6" fill="none" stroke="#e0a05a" stroke-width="5"/>
+        </g></svg>
+      </div>
+      </div>
+      <div class="row">
+        <article class="sign" id="coupon">
+          <span class="mkt g">NO WRAPPING NEEDED</span>
+          <h2>Give them <b class="g">a coupon</b></h2>
+          <p>A dinner, a walk, an afternoon of help. Write it down, save the picture, send it to them. It is free, it needs no wallet, and nobody has to queue for it.</p>
+          <form class="coupon-form" id="cpForm" autocomplete="off">
+            <label>Good for
+              <input id="cpGift" type="text" maxlength="70" value="one dinner, my treat" required>
+            </label>
+            <div class="chips" id="cpChips" aria-label="Ideas">
+              <button type="button" class="chip">a long walk and a talk</button>
+              <button type="button" class="chip">one evening of babysitting</button>
+              <button type="button" class="chip">help with the move</button>
+              <button type="button" class="chip">breakfast in bed</button>
+            </div>
+            <div class="pair">
+              <label>To <input id="cpTo" type="text" maxlength="24" placeholder="their name"></label>
+              <label>From <input id="cpFrom" type="text" maxlength="24" placeholder="your name"></label>
+            </div>
+            <div class="acts">
+              <button class="cta" type="submit">Make coupon</button>
+              <a class="ghost" id="cpSave" href="#" download="shitmas-coupon.png" hidden>Save picture</a>
+              <button class="ghost" id="cpShare" type="button" hidden>Share</button>
+            </div>
+            <p class="small" id="cpHint" role="status">The picture is made on your device. Nothing you type is sent anywhere.</p>
+          </form>
+        </article>
+      <div class="buried coupon-out">
+        <img id="cpImg" alt="A Shitmas coupon" width="1080" height="1080">
       </div>
       </div>
 
@@ -557,7 +605,6 @@ h1, h2, p { margin: 0; }
         <path d="M132 101 q6 5 12 0" fill="none" stroke="#150f17" stroke-width="3" stroke-linecap="round"/></svg>
       </div>
       </div>
-
       <div class="row">
         <article class="sign" id="road">
           <span class="mkt g">THE PLAN</span>
@@ -568,7 +615,7 @@ h1, h2, p { margin: 0; }
             <li><b>Phase 2</b><span>Buy nothing. <i>Going very well.</i></span></li>
             <li><b>Phase 3</b><span>Hang lights on every red candle. <i>In progress. There are a lot of candles.</i></span></li>
             <li><b>Phase 4</b><span>Christmas. <i>25 December. Not negotiable.</i></span></li>
-            <li><b>Phase 5</b><span>The 26th. And the 27th. <i>Nobody has told him to stop.</i></span></li>
+            <li><b>Phase 5</b><span>Shitmas Day, 26 December. <i>Leftovers. Then the 27th. Nobody has told him to stop.</i></span></li>
           </ol>
         </article>
       <div class="buried" aria-hidden="true">
@@ -584,7 +631,6 @@ h1, h2, p { margin: 0; }
         </g></svg>
       </div>
       </div>
-
       <div class="row">
         <article class="sign" id="faq">
           <span class="mkt g">QUESTIONS</span>
@@ -593,7 +639,7 @@ h1, h2, p { margin: 0; }
             <div><dt>What does he want for Christmas?</dt><dd>Nothing. He already has a hat.</dd></div>
             <div><dt>Is he against presents?</dt><dd>No. He likes presents. He is against queues.</dd></div>
             <div><dt>Isn't a coin also a thing you buy?</dt><dd>Yes. At least it doesn't need wrapping paper.</dd></div>
-            <div><dt>Is there any utility?</dt><dd>Yes. When the adverts start in October, you get to say &ldquo;Merry Shitmas&rdquo;. That is all of it.</dd></div>
+            <div><dt>Do I have to buy the coin to join in?</dt><dd>No. You have to buy nothing. That is rather the point.</dd></div>
             <div><dt>Who is the snowman?</dt><dd>He would rather not talk about it.</dd></div>
             <div><dt>Is this financial advice?</dt><dd>It is a turd in a hat. No.</dd></div>
           </dl>
@@ -609,7 +655,6 @@ h1, h2, p { margin: 0; }
         </g></svg>
       </div>
       </div>
-
       <div class="row">
         <article class="sign" id="buy">
           <span class="mkt g">THE BOTTOM OF THE TIN</span>
@@ -629,7 +674,6 @@ h1, h2, p { margin: 0; }
         </g></svg>
       </div>
       </div>
-
     </div>
 
     <div class="support" id="support" aria-hidden="true">
@@ -732,6 +776,111 @@ h1, h2, p { margin: 0; }
   });
 
   /* ---------- copy the contract address ---------- */
+  // ---- the gift coupon: drawn on a canvas on this device, nothing is uploaded ----
+  const CP = { img: null, blob: null, url: '', busy: false };
+  function cpWrap(g, text, maxW, maxLines) {
+    const words = text.split(/\s+/).filter(Boolean), lines = []; let cur = '';
+    for (const w of words) {
+      const t = cur ? cur + ' ' + w : w;
+      if (g.measureText(t).width <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    return lines.length <= maxLines && lines.every(l => g.measureText(l).width <= maxW) ? lines : null;
+  }
+  function cpFit(g, text, maxW, size, min, font) {                 // shrink one line until it fits, then cut it
+    for (let s = size; s >= min; s -= 2) { g.font = font(s); if (g.measureText(text).width <= maxW) return text; }
+    let t = text; while (t.length > 1 && g.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t + '…';
+  }
+  function drawCoupon(o) {
+    const W = 1080, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'), INK = '#150f17', DISPLAY = '"Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif', BODY = 'Rubik, system-ui, sans-serif';
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0a1030'); bg.addColorStop(.55, '#16205a'); bg.addColorStop(1, '#2a1736');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    let sd = 1226; const r = () => { sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    g.fillStyle = 'rgba(243, 246, 255, .75)';
+    for (let i = 0; i < 70; i++) { g.beginPath(); g.arc(r() * W, r() * H, 1.5 + r() * 3.5, 0, 6.3); g.fill(); }
+    // a string of lights across the top
+    g.strokeStyle = '#05060f'; g.lineWidth = 5; g.beginPath(); g.moveTo(-20, 44);
+    const swag = 220; for (let x = -20; x < W + 20; x += swag) g.quadraticCurveTo(x + swag / 2, 44 + 62, x + swag, 44);
+    g.stroke();
+    for (let i = 0, k = 0; i < 16; i++, k++) {
+      const x = 34 + i * 68, u = ((x + 20) % swag) / swag, y = 44 + 62 * 2 * u * (1 - u) * 1 + 10;
+      g.save(); g.shadowColor = BULBS[k % 5]; g.shadowBlur = 22; g.fillStyle = BULBS[k % 5]; g.beginPath(); g.ellipse(x, y + 8, 11, 15, 0, 0, 6.3); g.fill(); g.restore();
+    }
+    // title
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = '400 124px ' + DISPLAY;
+    g.fillStyle = INK; g.fillText('Merry Shitmas', W / 2, 250 + 8);
+    const tw = g.measureText('Merry Shitmas').width, mw = g.measureText('Merry ').width; g.textAlign = 'left';
+    g.fillStyle = '#f3f6ff'; g.fillText('Merry ', (W - tw) / 2, 250); g.fillStyle = '#ff3d55'; g.fillText('Shitmas', (W - tw) / 2 + mw, 250);
+    // the ticket, with a bite out of each side
+    const x = 64, y = 312, w = 800, h = 520, rr = 34, nb = 30;
+    g.beginPath(); g.moveTo(x + rr, y); g.lineTo(x + w - rr, y); g.quadraticCurveTo(x + w, y, x + w, y + rr);
+    g.lineTo(x + w, y + h / 2 - nb); g.arc(x + w, y + h / 2, nb, -Math.PI / 2, Math.PI / 2, true); g.lineTo(x + w, y + h - rr);
+    g.quadraticCurveTo(x + w, y + h, x + w - rr, y + h); g.lineTo(x + rr, y + h); g.quadraticCurveTo(x, y + h, x, y + h - rr);
+    g.lineTo(x, y + h / 2 + nb); g.arc(x, y + h / 2, nb, Math.PI / 2, -Math.PI / 2, true); g.lineTo(x, y + rr); g.quadraticCurveTo(x, y, x + rr, y); g.closePath();
+    g.save(); g.shadowColor = 'rgba(0, 0, 0, .45)'; g.shadowBlur = 40; g.shadowOffsetY = 16; g.fillStyle = '#f7ecd4'; g.fill(); g.restore();
+    g.strokeStyle = INK; g.lineWidth = 6; g.stroke();
+    const L = x + 60, TW = w - 120;
+    g.fillStyle = '#d2222f'; g.font = '700 30px ' + BODY; g.fillText('THIS COUPON IS GOOD FOR', L, y + 84);
+    // the present itself: as big as fits in three lines
+    const gift = (o.gift || '').trim() || 'one dinner, my treat'; let lines = null, size = 96;
+    for (; size >= 44 && !lines; size -= 4) { g.font = '400 ' + size + 'px ' + DISPLAY; lines = cpWrap(g, gift, TW, 3); if (lines) break; }
+    if (!lines) { g.font = '400 44px ' + DISPLAY; size = 44; lines = [cpFit(g, gift, TW, 44, 44, s => '400 ' + s + 'px ' + DISPLAY)]; }
+    if (lines.length > 1) {                                          // even out the lines, so no word is left alone at the end
+      const n = lines.length; let best = lines;
+      for (let mw2 = TW - 20; mw2 > TW * .4; mw2 -= 20) { const t = cpWrap(g, gift, mw2, n); if (!t || t.length !== n) break; best = t; }
+      lines = best;
+    }
+    g.fillStyle = INK; const lh = size * 1.08, top = y + 108 + (240 - lh * lines.length) / 2 + size * .82;
+    lines.forEach((l, i) => g.fillText(l, L, top + i * lh));
+    g.setLineDash([14, 12]); g.strokeStyle = '#b9a67c'; g.lineWidth = 4; g.beginPath(); g.moveTo(x + nb + 14, y + h / 2 + 104); g.lineTo(x + w - nb - 14, y + h / 2 + 104); g.stroke(); g.setLineDash([]);
+    const who = (label, name, by) => {
+      g.fillStyle = '#d2222f'; g.font = '700 26px ' + BODY; g.fillText(label, L, by);
+      const lx = L + 96, maxW = TW - 96 - 150;                                  // the right end stays clear of his elbow
+      if (name) { g.fillStyle = INK; const t = cpFit(g, name, maxW, 40, 26, s => '700 ' + s + 'px ' + BODY); g.fillText(t, lx, by + 2); }
+      else { g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(lx, by + 6); g.lineTo(lx + maxW, by + 6); g.stroke(); }
+    };
+    who('TO', (o.to || '').trim(), y + h - 86); who('FROM', (o.from || '').trim(), y + h - 32);
+    // him, leaning on the ticket
+    if (CP.img) { const ch = 430, cw = ch * CP.img.naturalWidth / CP.img.naturalHeight; g.drawImage(CP.img, x + w + 14, y + h - ch + 96, cw, ch); }
+    g.fillStyle = '#ffd04d'; g.font = '400 54px ' + DISPLAY; g.fillText('Less stuff, more Shitmas.', x, 940);
+    g.fillStyle = 'rgba(243, 246, 255, .8)'; g.font = '500 28px ' + BODY; g.fillText('No wrapping paper. No queue. No receipt.', x, 990);
+    g.fillStyle = 'rgba(243, 246, 255, .55)'; g.font = '700 24px ' + BODY; g.fillText('shitmas.christmas', x, 1034);
+    return c;
+  }
+  async function makeCoupon(announce) {
+    if (CP.busy) return; CP.busy = true;
+    try {
+      if (document.fonts && document.fonts.load) { try { await Promise.all([document.fonts.load('400 96px "Lilita One"'), document.fonts.load('700 30px Rubik'), document.fonts.load('500 28px Rubik')]); } catch (e) {} }
+      if (!CP.img) CP.img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'shitmas.png'; });
+      const o = { gift: $('cpGift').value, to: $('cpTo').value, from: $('cpFrom').value }, c = drawCoupon(o);
+      const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+      if (!blob) throw new Error('no picture');
+      if (CP.url) URL.revokeObjectURL(CP.url);
+      CP.blob = blob; CP.url = URL.createObjectURL(blob);
+      $('cpImg').src = CP.url;
+      $('cpImg').alt = 'Shitmas coupon, good for ' + ((o.gift || '').trim() || 'one dinner, my treat') + (o.to.trim() ? ', to ' + o.to.trim() : '') + (o.from.trim() ? ', from ' + o.from.trim() : '');
+      const save = $('cpSave'); save.href = CP.url; save.hidden = false;
+      let canShare = false;
+      try { canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([blob], 'shitmas-coupon.png', { type: 'image/png' })] })); } catch (e) {}
+      $('cpShare').hidden = !canShare;
+      if (announce) $('cpHint').textContent = 'Done. Save the picture, or press and hold it, then send it to them.';
+    } catch (e) { if (announce) $('cpHint').textContent = 'That did not work in this browser. A screenshot of the coupon does the same job.'; }
+    CP.busy = false;
+  }
+  $('cpForm').addEventListener('submit', e => { e.preventDefault(); makeCoupon(true); });
+  $('cpChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; $('cpGift').value = b.textContent; makeCoupon(true); });
+  $('cpShare').addEventListener('click', () => {
+    if (!CP.blob) return;
+    try { navigator.share({ files: [new File([CP.blob], 'shitmas-coupon.png', { type: 'image/png' })], title: 'Merry Shitmas' }).catch(() => {}); } catch (e) {}
+  });
+  // the sample coupon is drawn when the card is about to scroll into view
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => { if (es.some(en => en.isIntersecting)) { io.disconnect(); makeCoupon(false); } }, { rootMargin: '600px 0px' });
+    io.observe($('coupon'));
+  } else makeCoupon(false);
+
   function copyCA(btn) {
     const done = ok => {
       const old = btn.dataset.label || btn.textContent; btn.dataset.label = old;
@@ -767,7 +916,7 @@ h1, h2, p { margin: 0; }
     let i = 0;
     for (let y = 150; y < stop; y += 104) { s.appendChild(bulb(i % 2 ? w - 16 : 16, y, i)); i++; }
     // scribbles on the back wall, between the cards
-    const words = ['ONLY 3 LEFT', 'ADD TO CART', 'fa la la la la', 'no thanks', 'ho ho ho', 'batteries not included', 'returns this way', 'is this the bottom?', 'nope', 'almost'];
+    const words = ['ONLY 3 LEFT', 'ADD TO CART', 'fa la la la la', 'no thanks', 'ho ho ho', 'batteries not included', 'returns this way', 'merry shitmas', 'is this the bottom?', 'nope', 'almost'];
     [...document.querySelectorAll('#rows .row')].forEach((r, k) => {
       if (!words[k]) return;
       const gEl = document.createElement('span'); gEl.className = 'graffiti'; gEl.textContent = words[k];
